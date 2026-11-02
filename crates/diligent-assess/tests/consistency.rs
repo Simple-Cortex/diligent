@@ -121,7 +121,12 @@ fn informed_rules_list_their_checks_and_a_browser_channel() {
     let rules = pack_rules();
     let mut problems: Vec<String> = Vec::new();
     for info in checks::all() {
-        assert!(!info.informs.is_empty(), "{} informs no rule", info.id);
+        // A check that can fail must map to a rule. An advisory check (never_fails)
+        // may inform none; it then appears in no pack.
+        if info.informs.is_empty() {
+            assert!(info.never_fails, "{} informs no rule but can fail", info.id);
+            continue;
+        }
         for rule_id in info.informs {
             let Some(rule) = rules.get(*rule_id) else {
                 problems.push(format!(

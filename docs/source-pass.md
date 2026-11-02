@@ -66,6 +66,9 @@ Each finding is one evidence record and one check result, in the shapes of `sche
 | `SRC-MEDIA-AUTOPLAY` | 80f0bf | A11Y-1.4.2 |
 | `SRC-BANNER-PRESENT` | none | FED-32 |
 | `SRC-IDENTIFIER-LINKS` | none | FED-04, 05, 06, 07, 08, 09, 10, 13 (one result per required link) |
+| `SRC-ACCESSIBLE-AUTH` | none | A11Y-3.3.8 (`pass` or `needs_review` per password field; `not_tested` without a login field) |
+| `SRC-AUTOCOMPLETE-REQUIRED` | none | A11Y-1.3.5 (`pass` or `needs_review` per personal-data field; a naming heuristic, never `fail`) |
+| `SRC-HEADING-OUTLINE` | none | A11Y-2.4.6 (`fail` for an empty heading; otherwise `not_tested` at the root, since descriptiveness needs a person) |
 
 Every rule id above exists in `rules/packs/*.json`. No check lacks a mapping. Two mappings are a judgement call, not a lookup: the pending standards for the page title and meta description map to FED-33 and FED-34, and each identifier link maps to the FED rule for that subject (About FED-04, Accessibility FED-05, Privacy FED-06, FOIA FED-07, No FEAR FED-08, Performance FED-09, Inspector General FED-10, USA.gov FED-13).
 

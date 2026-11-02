@@ -799,9 +799,9 @@ mod tests {
         let source = catalog["source_checks"].as_array().unwrap();
         let infra = catalog["infra_checks"].as_array().unwrap();
 
-        assert_eq!(checks.len(), 28, "browser checks count");
+        assert_eq!(checks.len(), 33, "browser checks count");
         assert_eq!(signals.len(), 30, "signals count");
-        assert_eq!(source.len(), 20, "source checks count");
+        assert_eq!(source.len(), 23, "source checks count");
         assert_eq!(infra.len(), 13, "infra checks count");
 
         let check_ids: Vec<&str> = checks.iter().map(|c| c["id"].as_str().unwrap()).collect();
@@ -839,6 +839,10 @@ mod tests {
         let mut missing = Vec::new();
         for c in checks {
             let id = c["id"].as_str().unwrap();
+            // An advisory check that informs no rule is deliberately in no pack.
+            if c["informs"].as_array().is_some_and(|a| a.is_empty()) {
+                continue;
+            }
             if !pack_check_ids.contains(id) {
                 missing.push(format!("browser check {id} not in any pack"));
             }

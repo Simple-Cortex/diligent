@@ -151,7 +151,7 @@ fn scan_path_walks_html_files_only() {
     let report = scan_path(&dir, &ScanOptions::default()).unwrap();
     assert_eq!(report.files_scanned, 2);
     assert_eq!(report.files_skipped, 0);
-    assert_eq!(report.checks_run.len(), 20);
+    assert_eq!(report.checks_run.len(), 23);
     let paths: BTreeSet<&str> = report
         .findings
         .iter()

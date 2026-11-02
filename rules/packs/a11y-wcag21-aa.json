@@ -108,7 +108,8 @@
       "rule_id": "A11Y-1.3.5",
       "obligation_id": "OBL-A11Y-1.3.5",
       "check_ids": [
-        "SRC-AUTOCOMPLETE"
+        "SRC-AUTOCOMPLETE",
+        "SRC-AUTOCOMPLETE-REQUIRED"
       ],
       "version": "0.1.0",
       "lifecycle": "draft",
@@ -1090,7 +1091,9 @@
     {
       "rule_id": "A11Y-4.1.3",
       "obligation_id": "OBL-A11Y-4.1.3",
-      "check_ids": [],
+      "check_ids": [
+        "BRW-LIVE-REGION"
+      ],
       "version": "0.1.0",
       "lifecycle": "research",
       "obligation": "Meet WCAG 2.1 success criterion 4.1.3 Status messages at level AA where WCAG 2.1 is the adopted standard.",
@@ -1135,7 +1138,7 @@
       },
       "channel_support": {
         "source": "unsupported",
-        "browser": "unsupported",
+        "browser": "assisted",
         "network": "unsupported",
         "model": "unsupported",
         "human": "human",

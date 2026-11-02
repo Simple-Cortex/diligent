@@ -269,3 +269,46 @@ fn jsonl_writer_emits_one_evidence_per_result_and_refs_resolve() {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// SRC-ACCESSIBLE-AUTH: hostile shapes
+// ---------------------------------------------------------------------------
+
+#[test]
+fn accessible_auth_survives_20000_nested_forms() {
+    let mut html =
+        String::from("<!DOCTYPE html><html lang=\"en\"><head><title>t</title></head><body>");
+    for _ in 0..20_000 {
+        html.push_str("<form>");
+    }
+    html.push_str("<input type=\"password\" onpaste=\"return false\">");
+    html.push_str("<button>Sign in with passkey</button>");
+    for _ in 0..20_000 {
+        html.push_str("</form>");
+    }
+    html.push_str("</body></html>");
+    let findings = scan_html(&html, &src("deep-forms.html"));
+    assert!(
+        findings
+            .iter()
+            .any(|f| f.result.check_id == "SRC-ACCESSIBLE-AUTH"),
+        "the check must record a result for deeply nested forms"
+    );
+}
+
+#[test]
+fn accessible_auth_survives_20000_password_inputs() {
+    let mut html =
+        String::from("<!DOCTYPE html><html lang=\"en\"><head><title>t</title></head><body><form>");
+    for _ in 0..20_000 {
+        html.push_str("<input type=\"password\" onpaste=\"return false\">");
+    }
+    html.push_str("</form></body></html>");
+    let findings = scan_html(&html, &src("wide-auth.html"));
+    let auth: Vec<_> = findings
+        .iter()
+        .filter(|f| f.result.check_id == "SRC-ACCESSIBLE-AUTH")
+        .collect();
+    assert!(!auth.is_empty(), "the check must record results");
+    assert!(auth.iter().all(|f| f.result.status == State::NeedsReview));
+}

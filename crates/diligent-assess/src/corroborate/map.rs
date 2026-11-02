@@ -57,6 +57,11 @@ pub const MAP: &[(&str, &[&str])] = &[
     ("BRW-FED-CONTACT", &[]),
     ("BRW-FED-LANGUAGE-ACCESS", &[]),
     ("BRW-FED-MOBILE-VIEWPORT", &[]),
+    ("BRW-LABEL-ASSOC", &["label"]),
+    ("BRW-LIVE-REGION", &[]),
+    ("BRW-REDUCED-MOTION", &[]),
+    ("BRW-DRAG-ALTERNATIVE", &[]),
+    ("BRW-FOCUS-TRAP", &[]),
 ];
 
 /// The axe-core rule ids that corroborate `check_id`; empty when none do or the check is unknown.

@@ -3,7 +3,7 @@
 The Action audits one URL, writes a SARIF file for code scanning, and fails the job only on the condition you choose. It does not certify anything. A pass applies to the declared scope and the sampled pages only.
 
 ```yaml
-uses: Simple-Cortex/diligent@v0.2.1
+uses: Simple-Cortex/diligent@v0.3.0
 ```
 
 ## Requirements
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.2.1
+      - uses: Simple-Cortex/diligent@v0.3.0
         with:
           url: https://www.example.gov/
           facts-file: .diligent-facts.json
@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.2.1
+      - uses: Simple-Cortex/diligent@v0.3.0
         with:
           url: https://staging.example.gov/
           facts-file: .diligent-facts.json
@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.2.1
+      - uses: Simple-Cortex/diligent@v0.3.0
         with:
           url: https://staging.example.gov/
           facts-file: .diligent-facts.json

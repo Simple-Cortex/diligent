@@ -1,8 +1,8 @@
 # Supported checks
 
-**The installable Diligent 0.2.1 package ships zero automated website checks; with the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks the matrix below marks automated or assisted.** 45 rules below were reviewed against their primary sources on 2026-10-20 and are at the `draft` lifecycle; every other rule is at `research`, and none is published. A rule listed here is a cataloged obligation with, where marked, an executable check whose results are advisory until the rule is reviewed and published. The summary counts of 16 (a11y-wcag20-aa), 5 (a11y-wcag21-aa), 2 (a11y-wcag22-aa), 20 (federal-public-web), 5 (infrastructure), and 48 (total) are rules with at least one automated or assisted Source, Browser or Network cell. They need the companion binary, which runs on macOS and Linux, and the Browser cells need Chrome or Chromium. Without the binary, every cell reads as unsupported and the assessment stays incomplete.
+**The installable Diligent 0.3.0 package ships zero automated website checks; with the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks the matrix below marks automated or assisted.** 45 rules below were reviewed against their primary sources on 2026-10-20 and are at the `draft` lifecycle; every other rule is at `research`, and none is published. A rule listed here is a cataloged obligation with, where marked, an executable check whose results are advisory until the rule is reviewed and published. The summary counts of 17 (a11y-wcag20-aa), 6 (a11y-wcag21-aa), 4 (a11y-wcag22-aa), 20 (federal-public-web), 5 (infrastructure), and 52 (total) are rules with at least one automated or assisted Source, Browser or Network cell. They need the companion binary, which runs on macOS and Linux, and the Browser cells need Chrome or Chromium. Without the binary, every cell reads as unsupported and the assessment stays incomplete.
 
-What the 0.2.1 package ships: the router, the artifact chain and schemas, the authority registry, the rule-pack format and seven research packs, and a deterministic gate that computes an overall status from results an agent, a person or the companion binary supplies. The companion binary adds 28 browser checks over captured pages (17 accessibility checks and 11 federal public web checks), source checks over static HTML, network checks on an origin, inventory and sampling, an evidence store, and optional axe-core corroboration that can only move a result to `needs_review`. The gate can only report `fail` when results show a confirmed failure of an applicable mandatory obligation. It cannot report a pass for anything that was not observed and recorded. A sampled audit covers the sample only and never supports a whole-site claim.
+What the 0.3.0 package ships: the router, the artifact chain and schemas, the authority registry, the rule-pack format and seven research packs, and a deterministic gate that computes an overall status from results an agent, a person or the companion binary supplies. The companion binary adds 33 browser checks over captured pages (22 accessibility checks and 11 federal public web checks), source checks over static HTML, network checks on an origin, inventory and sampling, an evidence store, and optional axe-core corroboration that can only move a result to `needs_review`. The gate can only report `fail` when results show a confirmed failure of an applicable mandatory obligation. It cannot report a pass for anything that was not observed and recorded. A sampled audit covers the sample only and never supports a whole-site claim.
 
 ## Channel support values
 
@@ -12,22 +12,22 @@ What the 0.2.1 package ships: the router, the artifact chain and schemas, the au
 | `assisted` | A check in the `diligent-rs` companion produces a lead that a person or model must confirm. The Node package alone has none |
 | `human` | The rule routes the question to a qualified person through the review queue |
 | `documentary` | The rule routes the question to organizational evidence the owner supplies |
-| `unsupported` | No supported path in 0.2.1. A required unsupported check keeps the assessment incomplete |
+| `unsupported` | No supported path in 0.3.0. A required unsupported check keeps the assessment incomplete |
 
-Channels are source, browser, network, model, human, and documentary. A cell shows `unsupported` for a channel the audit specification proposes but 0.2.1 does not implement. A Source, Browser or Network cell marked `automated` or `assisted` is implemented only by the `diligent-rs` companion binary.
+Channels are source, browser, network, model, human, and documentary. A cell shows `unsupported` for a channel the audit specification proposes but 0.3.0 does not implement. A Source, Browser or Network cell marked `automated` or `assisted` is implemented only by the `diligent-rs` companion binary.
 
 ## Summary
 
 | Pack | Rules | Human route | Documentary route | Automated or assisted (`diligent-rs` only) |
 | --- | --- | --- | --- | --- |
-| a11y-wcag20-aa | 38 | 29 | 3 | 16 |
-| a11y-wcag21-aa | 12 | 7 | 0 | 5 |
-| a11y-wcag22-aa | 6 | 3 | 0 | 2 |
+| a11y-wcag20-aa | 38 | 29 | 3 | 17 |
+| a11y-wcag21-aa | 12 | 7 | 0 | 6 |
+| a11y-wcag22-aa | 6 | 3 | 0 | 4 |
 | federal-public-web | 42 | 20 | 27 | 20 |
 | privacy-collection | 17 | 0 | 16 | 0 |
 | infrastructure | 26 | 2 | 18 | 5 |
 | ux-service | 18 | 18 | 0 | 0 |
-| total | 159 |  |  | 48 |
+| total | 159 |  |  | 52 |
 
 Craft, content, form and lab-performance signals are advisory and are not rows in this matrix. They are written to `SIGNALS.jsonl`, shown in section 10 of the report as "Craft and clarity (not legal obligations)", and never enter `RESULTS.jsonl`, the assessment status or the gate. Each signal carries a threshold with a cited source and a confidence, and a person weighs it.
 
@@ -58,10 +58,10 @@ Every rule in every pack, with its support in each channel.
 | a11y-wcag20-aa | A11Y-2.3.1 | Meet WCAG 2.0 success criterion 2.3.1 Flashes at level A where the incorporated... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-2.4.1 | Meet WCAG 2.0 success criterion 2.4.1 Bypass blocks at level A where the incorporated... | unsupported | automated | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-2.4.2 | Meet WCAG 2.0 success criterion 2.4.2 Page title at level A where the incorporated... | automated | unsupported | unsupported | unsupported | unsupported | unsupported |
-| a11y-wcag20-aa | A11Y-2.4.3 | Meet WCAG 2.0 success criterion 2.4.3 Focus order at level A where the incorporated... | automated | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag20-aa | A11Y-2.4.3 | Meet WCAG 2.0 success criterion 2.4.3 Focus order at level A where the incorporated... | automated | assisted | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-2.4.4 | Meet WCAG 2.0 success criterion 2.4.4 Link purpose at level A where the incorporated... | automated | assisted | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-2.4.5 | Meet WCAG 2.0 success criterion 2.4.5 Multiple ways at level AA where the incorporated... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
-| a11y-wcag20-aa | A11Y-2.4.6 | Meet WCAG 2.0 success criterion 2.4.6 Headings/labels at level AA where the... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag20-aa | A11Y-2.4.6 | Meet WCAG 2.0 success criterion 2.4.6 Headings/labels at level AA where the... | assisted | unsupported | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-2.4.7 | Meet WCAG 2.0 success criterion 2.4.7 Visible focus at level AA where the incorporated... | unsupported | automated | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-3.1.1 | Meet WCAG 2.0 success criterion 3.1.1 Page language at level A where the incorporated... | automated | unsupported | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag20-aa | A11Y-3.1.2 | Meet WCAG 2.0 success criterion 3.1.2 Language changes at level AA where the... | unsupported | automated | unsupported | unsupported | human | unsupported |
@@ -70,7 +70,7 @@ Every rule in every pack, with its support in each channel.
 | a11y-wcag20-aa | A11Y-3.2.3 | Meet WCAG 2.0 success criterion 3.2.3 Consistent navigation at level AA where the... | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag20-aa | A11Y-3.2.4 | Meet WCAG 2.0 success criterion 3.2.4 Consistent identification at level AA where the... | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag20-aa | A11Y-3.3.1 | Meet WCAG 2.0 success criterion 3.3.1 Error identification at level A where the... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
-| a11y-wcag20-aa | A11Y-3.3.2 | Meet WCAG 2.0 success criterion 3.3.2 Labels/instructions at level A where the... | automated | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag20-aa | A11Y-3.3.2 | Meet WCAG 2.0 success criterion 3.3.2 Labels/instructions at level A where the... | automated | assisted | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-3.3.3 | Meet WCAG 2.0 success criterion 3.3.3 Error suggestions at level AA where the... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
 | a11y-wcag20-aa | A11Y-3.3.4 | Meet WCAG 2.0 success criterion 3.3.4 Error prevention at level AA where the... | unsupported | unsupported | unsupported | unsupported | human | documentary |
 | a11y-wcag20-aa | A11Y-4.1.1 | Meet WCAG 2.0 success criterion 4.1.1 Parsing at level A where the incorporated... | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
@@ -86,13 +86,13 @@ Every rule in every pack, with its support in each channel.
 | a11y-wcag21-aa | A11Y-2.5.2 | Meet WCAG 2.1 success criterion 2.5.2 Pointer cancellation at level A where WCAG 2.1... | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag21-aa | A11Y-2.5.3 | Meet WCAG 2.1 success criterion 2.5.3 Label in name at level A where WCAG 2.1 is the... | unsupported | automated | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag21-aa | A11Y-2.5.4 | Meet WCAG 2.1 success criterion 2.5.4 Motion actuation at level A where WCAG 2.1 is... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
-| a11y-wcag21-aa | A11Y-4.1.3 | Meet WCAG 2.1 success criterion 4.1.3 Status messages at level AA where WCAG 2.1 is... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag21-aa | A11Y-4.1.3 | Meet WCAG 2.1 success criterion 4.1.3 Status messages at level AA where WCAG 2.1 is... | unsupported | assisted | unsupported | unsupported | human | unsupported |
 | a11y-wcag22-aa | A11Y-2.4.11 | Meet WCAG 2.2 success criterion 2.4.11 Focus not obscured, minimum at level AA as a... | unsupported | assisted | unsupported | unsupported | unsupported | unsupported |
-| a11y-wcag22-aa | A11Y-2.5.7 | Meet WCAG 2.2 success criterion 2.5.7 Dragging at level AA as a product target. | unsupported | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag22-aa | A11Y-2.5.7 | Meet WCAG 2.2 success criterion 2.5.7 Dragging at level AA as a product target. | unsupported | assisted | unsupported | unsupported | human | unsupported |
 | a11y-wcag22-aa | A11Y-2.5.8 | Meet WCAG 2.2 success criterion 2.5.8 Target size, minimum at level AA as a product... | unsupported | assisted | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag22-aa | A11Y-3.2.6 | Meet WCAG 2.2 success criterion 3.2.6 Consistent help at level A as a product target. | unsupported | unsupported | unsupported | unsupported | unsupported | unsupported |
 | a11y-wcag22-aa | A11Y-3.3.7 | Meet WCAG 2.2 success criterion 3.3.7 Redundant entry at level A as a product target. | unsupported | unsupported | unsupported | unsupported | human | unsupported |
-| a11y-wcag22-aa | A11Y-3.3.8 | Meet WCAG 2.2 success criterion 3.3.8 Accessible authentication at level AA as a... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
+| a11y-wcag22-aa | A11Y-3.3.8 | Meet WCAG 2.2 success criterion 3.3.8 Accessible authentication at level AA as a... | assisted | unsupported | unsupported | unsupported | human | unsupported |
 | federal-public-web | FED-01 | Appropriate government domain and domain governance. | unsupported | unsupported | automated | unsupported | unsupported | documentary |
 | federal-public-web | FED-02 | Clear official government identity. | unsupported | unsupported | unsupported | unsupported | human | unsupported |
 | federal-public-web | FED-03 | Clear parent agency attribution. | unsupported | assisted | unsupported | unsupported | unsupported | unsupported |

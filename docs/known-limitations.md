@@ -2,7 +2,7 @@
 
 A maintained register of what Diligent does not do and what has not been tested. "Observed" means a recorded informal trace exists. It is not "supported". Where there is no evidence the entry says `unmeasured`.
 
-Last updated: 2026-10-20, for version 0.2.1.
+Last updated: 2026-11-02, for version 0.3.0.
 
 **The installable Node package runs zero automated website checks by itself.** Automated and assisted Source, Browser and Network checks come from the `diligent-rs` companion binary, which is installed separately, runs on macOS and Linux only, and needs Chrome or Chromium for browser checks. Every rule stays at the `research` lifecycle and craft signals are advisory.
 
@@ -11,7 +11,7 @@ Last updated: 2026-10-20, for version 0.2.1.
 | Limitation | Impact | Status |
 | --- | --- | --- |
 | **No automated checks without the companion binary.** Every rule is `unsupported`, `human`, or `documentary` in the Node package alone | Without `diligent-rs` the tool cannot find or clear an accessibility or compliance issue by itself. Findings come from evidence an agent or person supplies | By design. See `supported-checks.md` for the 48 rules with an automated or assisted cell |
-| Automated results are leads, not determinations | 45 engine-informed rules were reviewed against primary sources on 2026-10-20 and are at `draft`; all other rules are at `research`. Either way an automated pass or failure is evidence for a person to weigh, not a legal conclusion. Axe-core corroboration can only move a result to `needs_review` | By design for 0.2.1 |
+| Automated results are leads, not determinations | 45 engine-informed rules were reviewed against primary sources on 2026-10-20 and are at `draft`; all other rules are at `research`. Either way an automated pass or failure is evidence for a person to weigh, not a legal conclusion. Axe-core corroboration can only move a result to `needs_review` | By design for 0.3.0 |
 | A sampled audit does not cover the whole site | The structured and random samples cover the pages they name. A pass or a failure applies to the declared scope only, and the omitted pages are recorded in `SAMPLE.json` | Permanent |
 | No certification. The tool never certifies, authorizes, or approves anything | A result is never a statement of legal compliance, an authorization to operate, or an approved privacy assessment | Permanent |
 | Most rules are cataloged, not source-reviewed | 45 engine-informed rules have `source_review_status` of `reviewed` (2026-10-20). For the other 114, rule text, sections, and modality words are derived from research notes and must be checked against the sources | Research lifecycle for 114 of 159 rules |
@@ -46,7 +46,7 @@ Last updated: 2026-10-20, for version 0.2.1.
 
 | Engine | Tested | Status |
 | --- | --- | --- |
-| Node.js CLI | Unit and fixture tests for the gate, status, init, report, rule validation, and the `audit` orchestration | Supported. The reference for the gate and the authority for the report in 0.2.1 |
+| Node.js CLI | Unit and fixture tests for the gate, status, init, report, rule validation, and the `audit` orchestration | Supported. The reference for the gate and the authority for the report in 0.3.0 |
 | Rust workspace | Unit, fixture and end-to-end tests, including an offline replay of recorded captures | Ships as the `diligent-rs` companion binary, built in CI for macOS (Apple silicon and Intel) and Linux x86-64. Windows is not built. `diligent audit` requires it and never downloads it |
 | Browser worker | Part of `diligent-rs`; exercised against recorded captures and a local test site | Requires Chrome or Chromium on macOS or Linux. Not available on Windows |
 | Offline replay (`diligent audit --replay`) | Runs the real binary over recorded captures with no Chrome and no network | Audits only what was recorded. Discovery, collection and network checks are skipped, the sample is marked partial, and the result says it was a replay. It is not a live audit of the site |

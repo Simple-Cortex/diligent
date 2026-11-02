@@ -2,7 +2,7 @@
 
 The baseline packs are not a substitute for jurisdiction, sector, program, or contract determinations. Each activated overlay needs its own source review, versioned controls, and an accountable reviewer before any overall coverage claim.
 
-Diligent 0.2.1 ships only the baseline packs at the `research` lifecycle. No overlay pack ships. This file tells an agent how to recognize that an overlay is triggered, what evidence it needs, and how to keep the assessment honest until the overlay exists.
+Diligent 0.3.0 ships only the baseline packs at the `research` lifecycle. No overlay pack ships. This file tells an agent how to recognize that an overlay is triggered, what evidence it needs, and how to keep the assessment honest until the overlay exists.
 
 ## 1. Conditional overlays
 
@@ -87,3 +87,20 @@ Store every candidate in `REGULATORY-DISCOVERY.json` with source identity, exact
 For each applicable program or agency obligation, record its consequence for task flow and component usage. Examples to research, not universal requirements: fixed notice text before collecting a field; required review and correction before submission; deadlines and time-zone disclosure; receipt and retention behavior; a mandated form version; representative access; appeals and nondigital access routes. Link them to the service brief, component and pattern rules, and repair acceptance tests.
 
 Ask focused questions only after available evidence has been inspected. The minimum unresolved questions usually concern the legal owner and program, the primary user and outcome, the data collected, public versus internal scope, and where agency and contract policies live. Refresh agency discovery when ownership, funding, contract, service purpose, data practices, system boundary, or governing policy changes, and keep prior profiles for historical replay.
+
+## State overlay authorities (research)
+
+These records are research-only. They ship no rule pack and never support a compliance claim. Resolve each against primary sources before using them in an assessment.
+
+| State | Authority id | Covers | Trigger fact | What to ask |
+| --- | --- | --- | --- | --- |
+| Colorado | A70 | Accessibility (WCAG 2.1 AA) for state agencies, local governments, special districts, instrumentalities | `entity_state == "CO"` and `entity_type in {state_agency, local_government, special_district}` | Which WCAG 2.1 AA provisions apply; what accessibility plan was submitted to OIT; whether private right of action exists |
+| California | A71 | Accessibility (WCAG 2.1 AA minimum) for state agency websites; certification requirement | `entity_state == "CA"` and `entity_type == "state_agency"` | Whether a SIMM 25B certificate is posted; its date and signed-off standards |
+| California | A72 | Privacy policy (lawful collection, purpose limitation, safeguards) for state departments and agencies | `entity_state == "CA"` and `entity_type == "state_agency"` | Where the privacy policy is posted; whether Gov Code 11015.5 applies to the site's data collection |
+| Texas | A73 | Accessibility conformity to DIR rules (1 TAC 206/213) for state agencies | `entity_state == "TX"` and `entity_type == "state_agency"` | Which WCAG version 1 TAC 206/213 adopted; whether DIR noncompliance reporting applies |
+| Illinois | A74 | Mandatory accessibility standards (IITAA 2.1 incorporating WCAG 2.1) for state agencies and universities | `entity_state == "IL"` and `entity_type in {state_agency, university}` | Whether the entity is a state agency or university subject to 30 ILCS 587; which IITAA standards version its procurement and content follow |
+| Minnesota | A75 | Accessibility (WCAG 2.1 / Section 508) via IT Services standard; financial liability under 363A.42/43 for public records and course material | `entity_state == "MN"` and `entity_type == "state_agency"` | Whether inaccessible records produced after 2013-01-01 have triggered liability; which IT Services standard version applies |
+| New York | A76 | Personal-information description on state agency websites (Internet Security and Privacy Act) | `entity_state == "NY"` and `entity_type == "state_agency"` | How personal information collected automatically is described on the agency site |
+| Massachusetts | A77 | Enterprise digital accessibility policy (URL and standard version not source-verified) | `entity_state == "MA"` and `entity_type == "state_agency"` | Whether the Executive Office of Technology Services and Security policy applies to the entity |
+
+`entity_state` and `entity_type` are required facts of `profiles/us-state-local-ada-title-ii.json`; an unknown value leaves these overlays unknown.

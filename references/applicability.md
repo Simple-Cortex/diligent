@@ -59,7 +59,7 @@ Use three-valued logic:
 | `not` | Negation of unknown stays unknown |
 | `exists` | Checking for missing intake data cannot manufacture substantive non-applicability |
 
-The rule packs name the facts each predicate needs in `required_facts`. Fact ids are lower snake case, for example `section508_covered`, `ada_title2_covered`, `adopted_wcag_version`, `collects_personal_data`, `service_requires_authentication`, and `fisma_system_in_scope`.
+The rule packs name the facts each predicate needs in `required_facts`. Fact ids are lower snake case, for example `section508_covered`, `ada_title2_covered`, `adopted_wcag_version`, `collects_personal_data`, `entity_state`, `entity_type`, `service_requires_authentication`, and `fisma_system_in_scope`. `entity_state` and `entity_type` select state overlay authorities (see `references/overlays.md`); an unknown value leaves those overlays unknown, never not-applicable.
 
 ## 4a. Three WCAG mappings
 

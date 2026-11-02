@@ -970,3 +970,170 @@ fn never_fail_checks_never_emit_fail_across_all_synthetic_cases() {
 
     assert_never_fail(&all);
 }
+
+// ---------------------------------------------------------------------------
+// DRAG-ALTERNATIVE: synthetic draggable with no move button → needs_review
+// ---------------------------------------------------------------------------
+#[test]
+fn drag_alternative_without_move_button_is_needs_review() {
+    let mut d = Dom::new(PAGE_URL);
+    let body = d.el(d.body, "body", &[], Some([0.0, 0.0, 1280.0, 800.0]));
+    // Manually inject draggable attribute (not available from real Chrome captures).
+    d.el(
+        body,
+        "div",
+        &[("draggable", "true")],
+        Some([10.0, 10.0, 100.0, 50.0]),
+    );
+    let dir = write_capture("drag-no-move", PAGE_URL, &[(1280, 800, &d)], None);
+    let f = one(&dir, "BRW-DRAG-ALTERNATIVE");
+    assert_eq!(
+        f.state,
+        State::NeedsReview,
+        "draggable without move button should be needs_review"
+    );
+    cleanup(&dir);
+}
+
+// ---------------------------------------------------------------------------
+// LIVE-REGION: alert with success keyword → needs_review
+// ---------------------------------------------------------------------------
+#[test]
+fn live_region_alert_with_success_keyword_is_needs_review() {
+    let mut d = Dom::new(PAGE_URL);
+    let body = d.el(d.body, "body", &[], Some([0.0, 0.0, 1280.0, 800.0]));
+    let div = d.el(
+        body,
+        "div",
+        &[("role", "alert")],
+        Some([10.0, 700.0, 400.0, 30.0]),
+    );
+    d.text(div, "Changes saved successfully.", None);
+    let dir = write_capture("live-alert-success", PAGE_URL, &[(1280, 800, &d)], None);
+    let f = one(&dir, "BRW-LIVE-REGION");
+    assert_eq!(
+        f.state,
+        State::NeedsReview,
+        "alert region with success keyword should be needs_review"
+    );
+    cleanup(&dir);
+}
+
+// ---------------------------------------------------------------------------
+// FOCUS-TRAP: synthetic dialog with focus escaping → fail
+// We build a focus_order alongside the DOM so the check can evaluate stops.
+// ---------------------------------------------------------------------------
+
+/// Build a focus_walk JSON value with given stops.
+fn focus_walk_json(stops: &[(i64, String)]) -> String {
+    serde_json::to_string(&serde_json::json!({
+        "stops": stops.iter().map(|(id, name)| {
+            serde_json::json!({"backend_node_id": id, "tag": "div", "name": name, "had_visible_indicator": null})
+        }).collect::<Vec<_>>(),
+        "terminated_by": "no_focusable"
+    }))
+    .expect("focus serialises")
+}
+
+/// Write a capture including both dom_snapshot and focus_order for focus_trap testing.
+fn write_capture_with_focus(
+    name: &str,
+    final_url: &str,
+    dom: &Dom,
+    focus_stops: &[(i64, String)],
+) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("diligent-fedadv-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut lines: Vec<String> = Vec::new();
+    // DOM snapshot
+    let dom_json = dom.json();
+    let dom_sha = sha256(&dom_json);
+    std::fs::write(dir.join(format!("{dom_sha}.json")), &dom_json).unwrap();
+    lines.push(json!({
+        "evidence_id": dom_sha, "kind": "dom_snapshot",
+        "viewport": { "width": 1280, "height": 800, "dpr": 1.0 },
+        "media": "baseline", "path": format!("{dom_sha}.json"), "sha256": dom_sha, "bytes": dom_json.len(),
+        "captured_at": "2026-10-18T00:00:00Z", "final_url": final_url,
+        "collector_version": "0.1.0", "protocol_version": "1.2.0"
+    }).to_string());
+    // Focus walk
+    let focus_json = focus_walk_json(focus_stops);
+    let focus_sha = sha256(&focus_json);
+    std::fs::write(dir.join(format!("{focus_sha}.json")), &focus_json).unwrap();
+    lines.push(json!({
+        "evidence_id": focus_sha, "kind": "focus_order",
+        "viewport": { "width": 1280, "height": 800, "dpr": 1.0 },
+        "media": "baseline", "path": format!("{focus_sha}.json"), "sha256": focus_sha, "bytes": focus_json.len(),
+        "captured_at": "2026-10-18T00:00:00Z", "final_url": final_url,
+        "collector_version": "0.1.0", "protocol_version": "1.2.0"
+    }).to_string());
+    std::fs::write(dir.join("manifest.jsonl"), lines.join("\n")).unwrap();
+    dir
+}
+
+#[test]
+fn focus_trap_escapes_dialog_is_fail() {
+    let mut d = Dom::new(PAGE_URL);
+    // Build a minimal DOM tree: document → html → body → dialog + outside element
+    let html_idx = d.el(0, "html", &[], Some([0.0, 0.0, 1280.0, 800.0]));
+    let body_idx = d.el(html_idx, "body", &[], Some([0.0, 0.0, 1280.0, 800.0]));
+    // Modal dialog (role="dialog" aria-modal="true") inside body at index ~5
+    let dialog_idx = d.el(
+        body_idx,
+        "div",
+        &[("role", "dialog"), ("aria-modal", "true")],
+        Some([100.0, 100.0, 500.0, 400.0]),
+    );
+    let _dialog_text = d.text(dialog_idx, "Dialog content", None);
+    // Element OUTSIDE dialog at index ~7 (parent=body, sibling of dialog)
+    let _escaped_idx = d.el(
+        body_idx,
+        "main",
+        &[("tabindex", "-1")],
+        Some([0.0, 0.0, 1280.0, 800.0]),
+    );
+
+    // Focus walk: first stop inside dialog (backend_node matches dialog), second stop outside
+    // backend_node_ids are index+1: dialog has backend_node=6, escaped has backend_node=8
+    let stops = vec![
+        (6, "button inside dialog".to_string()), // Inside modal — OK
+        (8, "main page content".to_string()),    // Outside modal — FAIL
+    ];
+    let dir = write_capture_with_focus("trap-escape", PAGE_URL, &d, &stops);
+    let f = one(&dir, "BRW-FOCUS-TRAP");
+    assert_eq!(
+        f.state,
+        State::Fail,
+        "focus escape outside modal dialog should be fail"
+    );
+    cleanup(&dir);
+}
+
+// ---------------------------------------------------------------------------
+// DRAG-ALTERNATIVE: draggable="false" yields no finding (ignored)
+// ---------------------------------------------------------------------------
+#[test]
+fn drag_alternative_false_is_not_candidate() {
+    let mut d = Dom::new(PAGE_URL);
+    let body = d.el(d.body, "body", &[], Some([0.0, 0.0, 1280.0, 800.0]));
+    // Manually inject draggable="false" — should NOT be treated as candidate.
+    d.el(
+        body,
+        "div",
+        &[("draggable", "false")],
+        Some([10.0, 10.0, 100.0, 50.0]),
+    );
+    let dir = write_capture("drag-false", PAGE_URL, &[(1280, 800, &d)], None);
+    // No findings because draggable="false" is not a candidate for any check state.
+    let all = all_fed_findings(&dir);
+    let da_findings: Vec<_> = all
+        .iter()
+        .filter(|f| f.check_id == "BRW-DRAG-ALTERNATIVE")
+        .collect();
+    assert!(
+        da_findings.is_empty(),
+        "draggable='false' should produce zero BRW-DRAG-ALTERNATIVE findings"
+    );
+    cleanup(&dir);
+}

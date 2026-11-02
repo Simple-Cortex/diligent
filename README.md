@@ -10,7 +10,7 @@ Diligent is not a government service, does not issue certifications, and is not 
 scope and authority -> applicability -> evidence -> results -> findings -> repair plan -> independent verification
 ```
 
-**Version 0.2.1 is an engine preview. The Node package by itself runs zero automated website checks.** It defines the workflow, the artifact formats, the authority registry, the rule packs, and a deterministic gate. With the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks that [`docs/supported-checks.md`](docs/supported-checks.md) marks automated or assisted. Read [What 0.2.1 does and does not do](#what-021-does-and-does-not-do) before you rely on it.
+**Version 0.3.0 is an engine preview. The Node package by itself runs zero automated website checks.** It defines the workflow, the artifact formats, the authority registry, the rule packs, and a deterministic gate. With the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks that [`docs/supported-checks.md`](docs/supported-checks.md) marks automated or assisted. Read [What 0.3.0 does and does not do](#what-021-does-and-does-not-do) before you rely on it.
 
 ---
 
@@ -95,7 +95,7 @@ docs/                        supported checks, known limitations, changelog poli
 
 **The gate.** `diligent gate` recomputes the assessment from the recorded artifacts. Exit 0 means pass for the declared scope, 1 a confirmed mandatory failure, 2 incomplete, and 3 an invalid configuration. It never reads prose and never guesses.
 
-## What 0.2.1 does and does not do
+## What 0.3.0 does and does not do
 
 It does:
 
@@ -110,7 +110,7 @@ It does:
 It does not:
 
 - Run any automated check of a website from the Node package alone. Without the companion binary there are zero.
-- Certify, declare compliance, or issue a pass for a site. A clean result in 0.2.1 can only mean that the supplied results show no failure for the declared scope and nothing required was left untested.
+- Certify, declare compliance, or issue a pass for a site. A clean result in 0.3.0 can only mean that the supplied results show no failure for the declared scope and nothing required was left untested.
 - Support a whole-site claim from a sampled audit. A sample covers the pages it covers and nothing else.
 - Verify that any rule matches its source text. 45 engine-informed rules were reviewed against primary sources on 2026-10-20 and sit at `draft`; every other rule stays at `research`: cataloged for review, not reviewed.
 - Include state, local, tribal, territorial, sector, or agency overlay packs.
@@ -203,7 +203,7 @@ Then ask your agent to continue with the phases that still need a person. The ga
 Add one step to a workflow to audit a URL, upload a SARIF file to code scanning, and fail the job only on the condition you choose:
 
 ```yaml
-- uses: Simple-Cortex/diligent@v0.2.1
+- uses: Simple-Cortex/diligent@v0.3.0
   with:
     url: https://www.example.gov/
     facts-file: .diligent-facts.json

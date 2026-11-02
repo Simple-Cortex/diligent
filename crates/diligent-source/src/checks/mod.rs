@@ -4,14 +4,17 @@
 use crate::emit::Emitter;
 use crate::model::CheckInfo;
 
+pub mod accessible_auth;
 pub mod aria_ref;
 pub mod autocomplete;
+pub mod autocomplete_required;
 pub mod autofill;
 pub mod banner;
 pub mod button_name;
 pub mod control_name;
 pub mod dup_id;
 pub mod heading_order;
+pub mod heading_outline;
 pub mod html_lang;
 pub mod identifier_links;
 pub mod iframe_name;
@@ -107,8 +110,16 @@ pub fn all() -> Vec<Check> {
             run: autocomplete::run,
         },
         Check {
+            info: &autocomplete_required::INFO,
+            run: autocomplete_required::run,
+        },
+        Check {
             info: &heading_order::INFO,
             run: heading_order::run,
+        },
+        Check {
+            info: &heading_outline::INFO,
+            run: heading_outline::run,
         },
         Check {
             info: &tabindex_positive::INFO,
@@ -129,6 +140,10 @@ pub fn all() -> Vec<Check> {
         Check {
             info: &identifier_links::INFO,
             run: identifier_links::run,
+        },
+        Check {
+            info: &accessible_auth::INFO,
+            run: accessible_auth::run,
         },
     ]
 }

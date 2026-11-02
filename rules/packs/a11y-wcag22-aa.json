@@ -91,7 +91,9 @@
     {
       "rule_id": "A11Y-2.5.7",
       "obligation_id": "OBL-A11Y-2.5.7",
-      "check_ids": [],
+      "check_ids": [
+        "BRW-DRAG-ALTERNATIVE"
+      ],
       "version": "0.1.0",
       "lifecycle": "research",
       "obligation": "Meet WCAG 2.2 success criterion 2.5.7 Dragging at level AA as a product target.",
@@ -126,7 +128,7 @@
       },
       "channel_support": {
         "source": "unsupported",
-        "browser": "unsupported",
+        "browser": "assisted",
         "network": "unsupported",
         "model": "unsupported",
         "human": "human",
@@ -413,7 +415,9 @@
     {
       "rule_id": "A11Y-3.3.8",
       "obligation_id": "OBL-A11Y-3.3.8",
-      "check_ids": [],
+      "check_ids": [
+        "SRC-ACCESSIBLE-AUTH"
+      ],
       "version": "0.1.0",
       "lifecycle": "research",
       "obligation": "Meet WCAG 2.2 success criterion 3.3.8 Accessible authentication at level AA as a product target.",
@@ -449,7 +453,7 @@
         "automatic_pass_scope": "none_in_0.1.0"
       },
       "channel_support": {
-        "source": "unsupported",
+        "source": "assisted",
         "browser": "unsupported",
         "network": "unsupported",
         "model": "unsupported",

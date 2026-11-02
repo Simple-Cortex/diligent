@@ -17,6 +17,7 @@ pub mod aria_attr_valid;
 pub mod aria_hidden_focusable;
 pub mod ax_name_required;
 pub mod bypass_blocks;
+pub mod drag_alternative;
 pub mod element_lang_valid;
 pub mod fed_accessibility_statement;
 pub mod fed_banner;
@@ -32,11 +33,15 @@ pub mod fed_search;
 pub mod fed_title_criteria;
 pub mod focus_cycle;
 pub mod focus_obscured;
+pub mod focus_trap;
 pub mod focus_visible;
+pub mod label_assoc;
 pub mod label_in_name;
 pub mod link_same_name;
+pub mod live_region;
 pub mod non_text_contrast;
 pub mod presentational_children;
+pub mod reduced_motion;
 pub mod reflow_320;
 pub mod table_header_assoc;
 pub mod target_size;
@@ -211,7 +216,7 @@ pub fn clip(text: &str, max: usize) -> String {
 }
 
 /// Every check's description, in work-order order.
-pub static ALL: [CheckInfo; 28] = [
+pub static ALL: [CheckInfo; 33] = [
     text_contrast::INFO,
     focus_visible::INFO,
     focus_cycle::INFO,
@@ -240,6 +245,11 @@ pub static ALL: [CheckInfo; 28] = [
     fed_contact::INFO,
     fed_language_access::INFO,
     fed_mobile_viewport::INFO,
+    label_assoc::INFO,
+    live_region::INFO,
+    reduced_motion::INFO,
+    drag_alternative::INFO,
+    focus_trap::INFO,
 ];
 
 /// Every check's description.
@@ -285,7 +295,7 @@ pub fn scope(check_id: &str) -> &'static str {
 
 type Runner = for<'a> fn(&Ctx<'a>) -> Vec<Finding>;
 
-fn runners() -> [Runner; 28] {
+fn runners() -> [Runner; 33] {
     [
         text_contrast::run,
         focus_visible::run,
@@ -315,6 +325,11 @@ fn runners() -> [Runner; 28] {
         fed_contact::run,
         fed_language_access::run,
         fed_mobile_viewport::run,
+        label_assoc::run,
+        live_region::run,
+        reduced_motion::run,
+        drag_alternative::run,
+        focus_trap::run,
     ]
 }
 

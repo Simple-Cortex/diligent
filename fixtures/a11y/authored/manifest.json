@@ -805,7 +805,7 @@
       "path": "BRW-FED-BANNER/federal-good.html",
       "check_id": "BRW-FED-LANGUAGE-ACCESS",
       "expected": "pass",
-      "note": "Shared good page: an Español link with hreflang and lang."
+      "note": "Shared good page: an Espa\u00f1ol link with hreflang and lang."
     },
     {
       "case_id": "brw-fed-language-access--no-language-entry-needs-review",
@@ -1223,6 +1223,118 @@
       "check_id": "perf.inp_ms",
       "expected": "not_tested",
       "note": "A page with a 300 KB image that loads in a lab run. Asserts the state, never the value."
+    },
+    {
+      "case_id": "brw-label-assoc--label-htmlfor-pass",
+      "path": "BRW-LABEL-ASSOC/label-htmlfor-pass.html",
+      "check_id": "BRW-LABEL-ASSOC",
+      "expected": "pass",
+      "note": "Input has <label for=id> matching its id; accessible name from label text is not from placeholder alone."
+    },
+    {
+      "case_id": "brw-label-assoc--placeholder-only-needs-review",
+      "path": "BRW-LABEL-ASSOC/placeholder-only-needs-review.html",
+      "check_id": "BRW-LABEL-ASSOC",
+      "expected": "needs_review",
+      "note": "Input has no label but its placeholder matches the AX name; name derived solely from placeholder."
+    },
+    {
+      "case_id": "brw-label-assoc--aria-label-only-needs-review",
+      "path": "BRW-LABEL-ASSOC/aria-label-only-needs-review.html",
+      "check_id": "BRW-LABEL-ASSOC",
+      "expected": "needs_review",
+      "note": "Input is named only by aria-label with no visible label; that does not satisfy 3.3.2."
+    },
+    {
+      "case_id": "brw-label-assoc--no-label-fail",
+      "path": "BRW-LABEL-ASSOC/no-label-fail.html",
+      "check_id": "BRW-LABEL-ASSOC",
+      "expected": "fail",
+      "note": "Input has no label, aria-label, aria-labelledby, or title; empty accessible name."
+    },
+    {
+      "case_id": "brw-live-region--no-live-region-not-tested",
+      "path": "BRW-LIVE-REGION/no-live-region-not-tested.html",
+      "check_id": "BRW-LIVE-REGION",
+      "expected": "not_tested",
+      "note": "No alert/live regions present; check records absent_reason."
+    },
+    {
+      "case_id": "brw-reduced-motion--animation-removed-pass", "modes": ["reduced-motion"],
+      "path": "BRW-REDUCED-MOTION/animation-removed-pass.html",
+      "check_id": "BRW-REDUCED-MOTION",
+      "expected": "pass",
+      "note": "The spinner animates in the baseline and its animation is removed under prefers-reduced-motion, so the check passes."
+    },
+    {
+      "case_id": "brw-reduced-motion--persists-needs-review", "modes": ["reduced-motion"],
+      "path": "BRW-REDUCED-MOTION/persists-needs-review.html",
+      "check_id": "BRW-REDUCED-MOTION",
+      "expected": "needs_review",
+      "note": "Animation persists under prefers-reduced-motion; the check is advisory and cannot tell essential motion from decorative, so it asks for review."
+    },
+    {
+      "case_id": "brw-reduced-motion--reset-duration-pass", "modes": ["reduced-motion"],
+      "path": "BRW-REDUCED-MOTION/reset-duration-pass.html",
+      "check_id": "BRW-REDUCED-MOTION",
+      "expected": "pass",
+      "note": "The common .01ms reset counts as no animation under prefers-reduced-motion."
+    },
+    {
+      "case_id": "brw-drag-alternative--no-draggable-not-tested",
+      "path": "BRW-DRAG-ALTERNATIVE/no-draggable-not-tested.html",
+      "check_id": "BRW-DRAG-ALTERNATIVE",
+      "expected": "not_tested",
+      "note": "No draggable elements present; check records absent_reason."
+    },
+    {
+      "case_id": "brw-drag-alternative--with-move-button-pass",
+      "path": "BRW-DRAG-ALTERNATIVE/with-move-button-pass.html",
+      "check_id": "BRW-DRAG-ALTERNATIVE",
+      "expected": "pass",
+      "note": "div with draggable=true has a sibling button whose text is 'Move up'."
+    },
+    {
+      "case_id": "brw-drag-alternative--no-move-button-needs-review",
+      "path": "BRW-DRAG-ALTERNATIVE/no-move-button-needs-review.html",
+      "check_id": "BRW-DRAG-ALTERNATIVE",
+      "expected": "needs_review",
+      "note": "Draggable element with no sibling button containing move-related aria-label."
+    },
+    {
+      "case_id": "brw-focus-trap--no-dialog-not-tested",
+      "path": "BRW-FOCUS-TRAP/no-dialog-not-tested.html",
+      "check_id": "BRW-FOCUS-TRAP",
+      "expected": "not_tested",
+      "note": "No modal dialog present; focus trap check records absent_reason."
+    },
+    {
+      "case_id": "brw-focus-trap--contained-pass",
+      "path": "BRW-FOCUS-TRAP/contained-pass.html",
+      "check_id": "BRW-FOCUS-TRAP",
+      "expected": "pass",
+      "note": "Visible role=dialog aria-modal=true with two buttons inside, nothing focusable outside. Requires focus_order with stops inside the dialog."
+    },
+    {
+      "case_id": "brw-focus-trap--escapes-fail",
+      "path": "BRW-FOCUS-TRAP/escapes-fail.html",
+      "check_id": "BRW-FOCUS-TRAP",
+      "expected": "fail",
+      "note": "Visible role=dialog aria-modal=true plus a focusable link outside it. Requires focus_order where one stop escapes."
+    },
+    {
+      "case_id": "brw-live-region--alert-with-success-keyword-needs-review",
+      "path": "BRW-LIVE-REGION/alert-with-success-keyword-needs-review.html",
+      "check_id": "BRW-LIVE-REGION",
+      "expected": "needs_review",
+      "note": "role=alert contains success keyword 'saved successfully'; assertive politeness is suspicious."
+    },
+    {
+      "case_id": "brw-live-region--status-polite-pass",
+      "path": "BRW-LIVE-REGION/status-polite-pass.html",
+      "check_id": "BRW-LIVE-REGION",
+      "expected": "pass",
+      "note": "role=status with polite politeness level; non-urgent message is acceptable."
     }
   ]
 }

@@ -487,6 +487,135 @@
       "check_id": "SRC-IMG-ALT-PRESENT",
       "expected": "needs_review",
       "count": 1
+    },
+    {
+      "path": "autocomplete-required/email-missing.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "needs_review",
+      "observed": {
+        "matched_pattern": "email"
+      }
+    },
+    {
+      "path": "autocomplete-required/email-present.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "pass"
+    },
+    {
+      "path": "autocomplete-required/phone-missing.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "needs_review",
+      "observed": {
+        "matched_pattern": "tel"
+      }
+    },
+    {
+      "path": "autocomplete-required/hotel-skip.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "not_tested"
+    },
+    {
+      "path": "autocomplete-required/email-off-needs-review.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "needs_review"
+    },
+    {
+      "path": "autocomplete-required/search-skip.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "not_tested"
+    },
+    {
+      "path": "autocomplete-required/checkbox-skip.html",
+      "check_id": "SRC-AUTOCOMPLETE-REQUIRED",
+      "expected": "not_tested"
+    },
+    {
+      "path": "heading-outline/empty-heading.html",
+      "check_id": "SRC-HEADING-OUTLINE",
+      "expected": "fail",
+      "observed": {
+        "issue": "empty_heading"
+      }
+    },
+    {
+      "path": "heading-outline/all-named-not-tested.html",
+      "check_id": "SRC-HEADING-OUTLINE",
+      "expected": "not_tested"
+    },
+    {
+      "path": "heading-outline/aria-label-heading.html",
+      "check_id": "SRC-HEADING-OUTLINE",
+      "expected": "not_tested"
+    },
+    {
+      "path": "heading-outline/no-headings.html",
+      "check_id": "SRC-HEADING-OUTLINE",
+      "expected": "not_tested"
+    },
+    {
+      "path": "svg-name-extended/decorative-pass.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "not_tested"
+    },
+    {
+      "path": "svg-name-extended/meaningful-aria-label-pass.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "pass"
+    },
+    {
+      "path": "svg-name-extended/title-no-labelledby.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "pass"
+    },
+    {
+      "path": "svg-name-extended/title-with-labelledby-pass.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "pass"
+    },
+    {
+      "path": "svg-name-extended/no-name-fail.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "fail"
+    },
+    {
+      "path": "svg-name-extended/unclear-intent.html",
+      "check_id": "SRC-SVG-NAME",
+      "expected": "not_tested"
+    },
+    {
+      "path": "accessible-auth/password-manager-pass.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "pass"
+    },
+    {
+      "path": "accessible-auth/paste-allowed-needs-review.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "needs_review"
+    },
+    {
+      "path": "accessible-auth/passwordless-pass.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "pass"
+    },
+    {
+      "path": "accessible-auth/no-accommodation.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "needs_review"
+    },
+    {
+      "path": "accessible-auth/alternative-other-form.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "needs_review"
+    },
+    {
+      "path": "accessible-auth/signup-skip.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "not_tested"
+    },
+    {
+      "path": "accessible-auth/no-password.html",
+      "check_id": "SRC-ACCESSIBLE-AUTH",
+      "expected": "not_tested"
     }
   ]
 }

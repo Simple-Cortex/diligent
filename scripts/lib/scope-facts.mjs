@@ -72,7 +72,9 @@ const FACTS = {
     ['agency', 'Agency', 'Which agency or department owns the service?'],
     ['sub_agency', 'Sub-agency', 'Which sub-agency or office operates it?'],
     ['program', 'Program', 'Which program or statute does the service deliver?'],
-    ['contractor_relationship', 'Contractor relationship', 'Is the service built or operated by a contractor, and under which vehicle?']
+    ['contractor_relationship', 'Contractor relationship', 'Is the service built or operated by a contractor, and under which vehicle?'],
+    ['entity_state', 'State or territory', 'Which U.S. state, territory, or DC owns or operates this website? Give the two-letter postal code (for example CO, CA, DC).'],
+    ['entity_type', 'Entity type', 'What kind of public entity owns the website? One of: state_agency, local_government, special_district, university, other.']
   ],
   audience_and_channel: [
     ['audience', 'Audience', 'Is the audience public, employee, contractor, or mixed?'],

@@ -3,7 +3,7 @@
 //! These tests build synthetic captures programmatically to exercise edge cases
 //! and hostile inputs that the recorded fixtures don't cover.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use diligent_assess::checks;
@@ -706,4 +706,292 @@ fn cli_exit_codes() {
     let args: Vec<String> = vec![];
     let exit_code = run_cli(&args);
     assert_eq!(exit_code, 3, "missing arguments should exit 3");
+}
+
+// ---------------------------------------------------------------------------
+// Regression tests: DoS with 20000-node deep / wide DOM
+// ---------------------------------------------------------------------------
+
+/// Build a DOM tree with `depth` nesting levels — each level has one child.
+fn dom_deep(depth: usize) -> String {
+    let mut nodes: Vec<serde_json::Value> = Vec::new();
+    // Root #document
+    nodes.push(json!({
+        "index": 0,
+        "node_type": 9,
+        "tag": "#document",
+        "attributes": [],
+        "text": null,
+        "parent": null,
+        "backend_node_id": 1,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // html
+    nodes.push(json!({
+        "index": 1,
+        "node_type": 1,
+        "tag": "html",
+        "attributes": [],
+        "text": null,
+        "parent": 0,
+        "backend_node_id": 2,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // body
+    nodes.push(json!({
+        "index": 2,
+        "node_type": 1,
+        "tag": "body",
+        "attributes": [],
+        "text": null,
+        "parent": 1,
+        "backend_node_id": 3,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // depth chain starting from body's first child
+    for i in 0..depth {
+        let parent_idx = 2 + i;
+        let node_type: i64 = if i == depth - 1 { 3 } else { 1 };
+        let tag = if i == depth - 1 { "#text" } else { "div" };
+        nodes.push(json!({
+            "index": 3 + i,
+            "node_type": node_type,
+            "tag": tag,
+            "attributes": [],
+            "text": if node_type == 3 { Some("leaf".to_string()) } else { None },
+            "parent": Some(parent_idx),
+            "backend_node_id": 4 + i as i64,
+            "bounding_box": if node_type == 1 {
+                Some(json!({"x": 0.0, "y": 0.0, "width": 10.0, "height": 10.0}))
+            } else {
+                None
+            },
+            "styles": {}
+        }));
+    }
+    serde_json::to_string(&json!({
+        "document_url": "http://example.com",
+        "nodes": nodes,
+        "document_metrics": {
+            "scroll_width": 1280,
+            "scroll_height": 800,
+            "client_width": 1280,
+            "client_height": 800
+        }
+    }))
+    .expect("deep DOM serialises")
+}
+
+/// Build a DOM tree with `width` siblings under one parent — chain style with focus walk.
+fn dom_wide(width: usize) -> String {
+    let mut nodes: Vec<serde_json::Value> = Vec::new();
+    // Root #document
+    nodes.push(json!({
+        "index": 0,
+        "node_type": 9,
+        "tag": "#document",
+        "attributes": [],
+        "text": null,
+        "parent": null,
+        "backend_node_id": 1,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // html
+    nodes.push(json!({
+        "index": 1,
+        "node_type": 1,
+        "tag": "html",
+        "attributes": [],
+        "text": null,
+        "parent": 0,
+        "backend_node_id": 2,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // body
+    nodes.push(json!({
+        "index": 2,
+        "node_type": 1,
+        "tag": "body",
+        "attributes": [],
+        "text": null,
+        "parent": 1,
+        "backend_node_id": 3,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // wrapper div
+    let wrapper_idx = 3;
+    nodes.push(json!({
+        "index": wrapper_idx,
+        "node_type": 1,
+        "tag": "div",
+        "attributes": [["role", "dialog"], ["aria-modal", "true"]],
+        "text": null,
+        "parent": 2,
+        "backend_node_id": 4,
+        "bounding_box": {"x": 0.0, "y": 0.0, "width": 1280.0, "height": 800.0},
+        "styles": {}
+    }));
+    // width siblings under wrapper — all draggable, no move buttons → worst case O(n) scans once
+    for i in 0..width {
+        nodes.push(json!({
+            "index": 4 + i,
+            "node_type": 1,
+            "tag": "div",
+            "attributes": vec![vec!["draggable", "true"]],
+            "text": None::<String>,
+            "parent": Some(wrapper_idx),
+            "backend_node_id": 5 + i as i64,
+            "bounding_box": {"x": 0.0, "y": 0.0, "width": 10.0, "height": 10.0},
+            "styles": {}
+        }));
+    }
+    serde_json::to_string(&json!({
+        "document_url": "http://example.com",
+        "nodes": nodes,
+        "document_metrics": {
+            "scroll_width": 1280,
+            "scroll_height": 800,
+            "client_width": 1280,
+            "client_height": 800
+        }
+    }))
+    .expect("wide DOM serialises")
+}
+
+/// Write a capture that includes a focus_order file with stops pointing to
+/// specific backend_node_ids in the DOM.
+fn write_capture_with_focus(dir: &Path, dom_content: &str, focus_stops: &[(i64, String)]) {
+    let dom_sha = sha256(dom_content);
+    let bytes = dom_content.len();
+
+    // Focus walk
+    let focus_walk = serde_json::to_string(&json!({
+        "stops": focus_stops.iter().map(|(id, name)| json!({
+            "backend_node_id": id,
+            "tag": "div",
+            "name": name,
+            "had_visible_indicator": null
+        }))
+        .collect::<Vec<_>>(),
+        "terminated_by": "no_focusable"
+    }))
+    .expect("focus serialises");
+    let focus_sha = sha256(&focus_walk);
+
+    let manifest_lines = vec![
+        dom_manifest_entry(&dom_sha, bytes),
+        format!(
+            r#"{{"evidence_id":"{focus_sha}","kind":"focus_order","viewport":{{"width":1280,"height":800,"dpr":1.0}},"media":"baseline","path":"{focus_sha}.json","sha256":"{focus_sha}","bytes":{},"captured_at":"2026-10-18T00:00:00Z","final_url":"http://example.com","collector_version":"0.1.0","protocol_version":"1.1.0"}}"#,
+            focus_walk.len()
+        ),
+    ];
+    let files = vec![
+        (format!("{dom_sha}.json"), dom_content.to_string()),
+        (format!("{focus_sha}.json"), focus_walk),
+    ];
+    write_capture(dir, &manifest_lines, &files);
+}
+
+#[test]
+fn focus_trap_no_recursion_on_20000_deep_dom() {
+    // A DOM tree with 20000 nesting levels. The old recursive collect_descendants
+    // would stack overflow on this. The new iterative version must complete.
+    let dir = temp_dir("focus-trap-deep");
+    let dom_content = dom_deep(20_000);
+    let focus_stops: Vec<(i64, String)> = vec![
+        // Point focus stop inside the dialog (at wrapper/backend_node_id=4).
+        (4, "dialog".to_string()),
+    ];
+    write_capture_with_focus(&dir, &dom_content, &focus_stops);
+    let set = CaptureSet::load(&dir).expect("capture loads");
+    let findings = checks::run(&set);
+    // Should not panic; check runs cleanly.
+    assert!(!findings.is_empty(), "checks produced results");
+
+    // Specifically verify BRW-FOCUS-TRAP didn't panic
+    let ft_findings: Vec<_> = findings
+        .iter()
+        .filter(|f| f.check_id == "BRW-FOCUS-TRAP")
+        .collect();
+    assert!(!ft_findings.is_empty(), "BRW-FOCUS-TRAP was invoked");
+
+    cleanup(&dir);
+}
+
+#[test]
+fn drag_alternative_no_quadratic_scan_on_20000_siblings() {
+    // A DOM with 20000 sibling elements under a single parent.
+    // The old O(n²) loop would scan the full node list twice per draggable element.
+    // The new v.children()-based version iterates only actual children.
+    let dir = temp_dir("drag-wide");
+    let dom_content = dom_wide(20_000);
+    let focus_stops: Vec<(i64, String)> = vec![(5, "btn".to_string())];
+    write_capture_with_focus(&dir, &dom_content, &focus_stops);
+    let set = CaptureSet::load(&dir).expect("capture loads");
+    let findings = checks::run(&set);
+    // Must not panic or hang; completes within reasonable time.
+    assert!(!findings.is_empty(), "checks produced results");
+
+    let da_findings: Vec<_> = findings
+        .iter()
+        .filter(|f| f.check_id == "BRW-DRAG-ALTERNATIVE")
+        .collect();
+    assert!(!da_findings.is_empty(), "BRW-DRAG-ALTERNATIVE was invoked");
+
+    cleanup(&dir);
+}
+
+#[test]
+fn label_assoc_is_linear_on_50000_deep_dom_with_ax_tree() {
+    // 50000 is the collector's DOM depth cap. The old label-for collection recursed
+    // once per level and overflowed the stack; the linear pass must complete and
+    // still judge the one textbox in the AX tree.
+    let dir = temp_dir("label-assoc-deep");
+    let dom_content = dom_deep(50_000);
+    let dom_sha = sha256(&dom_content);
+    let ax_content = serde_json::to_string(&json!({
+        "nodes": [
+            {
+                "node_id": "ax1",
+                "backend_dom_node_id": 4,
+                "role": "textbox",
+                "name": "Search",
+                "name_source": null,
+                "description": null,
+                "value": null,
+                "properties": [],
+                "ignored": false,
+                "children": []
+            }
+        ]
+    }))
+    .unwrap();
+    let ax_sha = sha256(&ax_content);
+    let manifest = vec![
+        dom_manifest_entry(&dom_sha, dom_content.len()),
+        format!(
+            r#"{{"evidence_id":"{ax_sha}","kind":"ax_tree","viewport":{{"width":1280,"height":800,"dpr":1.0}},"media":"baseline","path":"{ax_sha}.json","sha256":"{ax_sha}","bytes":{},"captured_at":"2026-10-18T00:00:00Z","final_url":"http://example.com","collector_version":"0.1.0","protocol_version":"1.1.0"}}"#,
+            ax_content.len()
+        ),
+    ];
+    let files = vec![
+        (format!("{dom_sha}.json"), dom_content),
+        (format!("{ax_sha}.json"), ax_content),
+    ];
+    write_capture(&dir, &manifest, &files);
+    let set = CaptureSet::load(&dir).expect("capture loads");
+    let findings = checks::run(&set);
+    let label: Vec<_> = findings
+        .iter()
+        .filter(|f| f.check_id == "BRW-LABEL-ASSOC")
+        .collect();
+    assert_eq!(label.len(), 1, "label_assoc judged the one textbox");
+    assert_eq!(label[0].state, diligent_assess::model::State::Pass);
+    cleanup(&dir);
 }

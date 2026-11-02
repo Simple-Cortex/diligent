@@ -245,5 +245,5 @@ fn every_check_records_at_least_one_finding() {
         .iter()
         .map(|f| f.result.check_id.as_str())
         .collect();
-    assert_eq!(ids.len(), 20, "{ids:?}");
+    assert_eq!(ids.len(), 23, "{ids:?}");
 }
