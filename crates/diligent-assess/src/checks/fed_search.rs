@@ -25,7 +25,7 @@ use serde_json::json;
 use super::fed_common::{is_home, with_ax};
 use super::{clip, finding, Ctx};
 use crate::capture_view::{normalize_space, CaptureView};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -34,7 +34,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-17"],
     summary: "The home page offers a site search control with an accessible name",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

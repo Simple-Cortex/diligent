@@ -32,7 +32,7 @@ use serde_json::json;
 
 use super::{finding, Ctx};
 use crate::capture_view::{parse_px, CaptureView};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -41,7 +41,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.12"],
     summary: "Authors do not lock text spacing below the WCAG 1.4.12 metrics, and text is not clipped when spacing grows",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No style attribute sets letter-spacing, word-spacing or line-height, and no text-spacing capture exists.",
 };
 

@@ -11,7 +11,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -20,6 +20,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.3"],
     summary: "No element uses a tabindex greater than 0",
     absent_reason: "No visible element has a valid tabindex attribute.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "tabindex is 0 or negative";

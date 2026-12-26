@@ -11,13 +11,13 @@ const HELP = `Usage: diligent audit --url <https://host/> [audit-id] [options]
 Runs init, scope, applicability, inventory, plan, collect, assess, infra, merge,
 gate and report in one pass. The Node skill orchestrates, the diligent-rs binary
 executes the automated stages, and Node stays authoritative for the gate and the
-report. The binary is never downloaded; see docs/install.md.
+report. If no binary is found, the matching one is downloaded once; see docs/install.md.
 
 Options:
   --url <url>            site to audit (required unless --replay); its origin is the only origin tested
   --replay <file>        audit recorded captures offline: { "origin": ..., "pages": [{ "url", "captures" }] }. Inventory,
                          collection and the network stages are skipped; applicability, assess, merge, gate and report run as usual.
-                         Needs diligent-rs but no Chrome and no network. A relative captures path is tried against the replay
+                         Needs no Chrome, and no network once diligent-rs is installed. A relative captures path is tried against the replay
                          file's directory, the package root, then the current directory
   --storybook <url>      audit the stories of a built Storybook (7 or 8) as components, from <url>/index.json. Each sampled story
                          page is captured and assessed with the element-level checks; whole-page obligations are recorded as not

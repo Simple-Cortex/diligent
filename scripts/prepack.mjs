@@ -18,9 +18,15 @@ the published tarball and the installed skill can never drift apart.
 --tarball also runs "npm pack --dry-run" and fails unless the files npm would
 publish are exactly the files the runtime manifest includes.`;
 
+/** `npm pack --json` prints an array up to npm 11 and an object keyed by package name from npm 12. */
+export function packReport(stdout) {
+  const parsed = JSON.parse(stdout);
+  return Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+}
+
 export async function compareTarball(root) {
   const { stdout } = await exec('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root });
-  const packed = new Set(JSON.parse(stdout)[0].files.map(file => file.path));
+  const packed = new Set(packReport(stdout).files.map(file => file.path));
   const expected = new Set(await includedFiles(root, await loadManifest(root)));
   return {
     missing: [...expected].filter(f => !packed.has(f)).sort(),

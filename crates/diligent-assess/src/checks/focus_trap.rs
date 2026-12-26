@@ -17,7 +17,7 @@ use std::collections::HashSet;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -26,7 +26,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.3"],
     summary: "Focus stays within modal dialogs when one is present",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No modal dialog is present in the capture.",
 };
 

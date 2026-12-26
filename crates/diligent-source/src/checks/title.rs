@@ -16,7 +16,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -25,6 +25,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.2", "FED-33"],
     summary: "Document has exactly one non-empty title in head",
     absent_reason: "The document has no html element.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "exactly one non-empty <title> element inside <head>";

@@ -22,7 +22,7 @@ use diligent_capture::CaptureSet;
 use serde_json::Value;
 
 // Checks that never emit `fail` need a `needs_review` fixture in its place. The set comes from
-// `CheckInfo::never_fails`, set in each check module; there is no second list.
+// `CheckInfo::basis` (anything but `Normative`), set in each check module; there is no second list.
 
 /// Checks whose `pass` cannot be recorded offline. A synthetic-capture unit
 /// test in `fedweb.rs` proves the pass instead; the recorded fixtures still
@@ -214,10 +214,10 @@ fn every_check_has_a_pass_and_a_fail_fixture() {
         if !states.contains(&State::Pass) && !SYNTHETIC_PASS_ONLY.contains(&info.id) {
             problems.push(format!("{}: no fixture expects pass", info.id));
         }
-        let negative = if info.never_fails {
-            State::NeedsReview
-        } else {
+        let negative = if info.basis.can_fail() {
             State::Fail
+        } else {
+            State::NeedsReview
         };
         if !states.contains(&negative) {
             problems.push(format!(
@@ -507,7 +507,7 @@ fn craft_cases_produce_the_expected_signal_states() {
 }
 
 #[test]
-fn checks_marked_never_fails_never_emit_fail_over_every_recorded_capture() {
+fn checks_that_cannot_fail_never_emit_fail_over_every_recorded_capture() {
     let root = repo_root().join("fixtures/a11y/captures");
     let mut problems: Vec<String> = Vec::new();
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root)
@@ -522,7 +522,7 @@ fn checks_marked_never_fails_never_emit_fail_over_every_recorded_capture() {
             continue;
         };
         for f in checks::run(&set) {
-            if checks::never_fails(f.check_id) && f.state == State::Fail {
+            if checks::basis(f.check_id).is_some_and(|b| !b.can_fail()) && f.state == State::Fail {
                 problems.push(format!(
                     "{}: {} emitted fail on {}",
                     dir.display(),
@@ -534,7 +534,34 @@ fn checks_marked_never_fails_never_emit_fail_over_every_recorded_capture() {
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
     assert!(
-        checks::all().iter().any(|i| i.never_fails),
-        "no check is marked never_fails"
+        checks::all().iter().any(|i| !i.basis.can_fail()),
+        "no check is heuristic or advisory"
     );
+}
+
+#[test]
+fn only_fail_rows_of_listed_checks_carry_the_escalation_flag() {
+    let root = repo_root().join("fixtures/a11y/captures");
+    let (mut flagged, mut problems) = (0_usize, Vec::new());
+    for entry in std::fs::read_dir(&root).expect("captures directory") {
+        let dir = entry.expect("entry").path();
+        let Ok(set) = CaptureSet::load(&dir) else {
+            continue;
+        };
+        let report = diligent_assess::assess_set(&set, &Default::default()).expect("assess");
+        let mut here = 0;
+        for r in &report.results {
+            let flag = r.extensions["diligent.assess"].get("escalation");
+            let expected =
+                r.status == State::Fail && checks::ESCALATION_CHECKS.contains(&r.check_id.as_str());
+            here += usize::from(expected);
+            if flag != expected.then_some(&serde_json::Value::Bool(true)) {
+                problems.push(format!("{}: {} {flag:?}", dir.display(), r.check_id));
+            }
+        }
+        assert_eq!(report.summary.escalation_count, here, "{}", dir.display());
+        flagged += here;
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    assert!(flagged > 0, "no recorded capture produced an escalation");
 }

@@ -30,7 +30,7 @@ use super::{finding, hex, round2, Ctx};
 use crate::capture_view::{parse_px, CaptureView};
 use crate::color::{composite_over, parse_css_color, Color};
 use crate::contrast::{contrast_ratio, Srgb};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -39,7 +39,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.11"],
     summary: "Form control boundaries have at least 3:1 contrast against their surroundings",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No visible form control in the baseline capture.",
 };
 

@@ -18,7 +18,7 @@
 
 use super::fed_common::{required_link, LinkSpec};
 use super::Ctx;
-use crate::model::{CheckInfo, Finding};
+use crate::model::{CheckBasis, CheckInfo, Finding};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -27,7 +27,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-06"],
     summary: "The rendered page has a visible privacy link with a working address",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

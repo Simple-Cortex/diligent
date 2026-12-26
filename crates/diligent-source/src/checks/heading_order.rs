@@ -13,7 +13,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -22,6 +22,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.3.1"],
     summary: "Heading levels do not skip and the page has at most one h1",
     absent_reason: "The document has no visible h1 to h6 heading.",
+    basis: CheckBasis::Heuristic,
 };
 
 const EXPECTED: &str = "heading levels descend one at a time and there is at most one h1";

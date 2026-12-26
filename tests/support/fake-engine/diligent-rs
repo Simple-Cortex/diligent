@@ -98,6 +98,7 @@ if (command === 'assess') {
       engine_version: '0.2.0-fake', run_id: config.foreignRunId ? 'run-2020-01-01-aaaaaa' : runId, extensions: {}
     }]);
   }
+  if (config.selfCheck) process.stdout.write(JSON.stringify({ self_check_warnings: config.selfCheck.map(message => ({ kind: 'duplicate_finding', message, check_ids: ['BRW-TEXT-CONTRAST'], instance: 'html' })), self_check_warning_count: config.selfCheck.length }));
   process.exit(results.some(r => r.status === 'fail') ? 1 : results.some(r => r.status === 'needs_review') ? 2 : 0);
 }
 

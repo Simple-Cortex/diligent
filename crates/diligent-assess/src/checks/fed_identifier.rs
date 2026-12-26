@@ -31,7 +31,7 @@ use super::fed_common::{
 };
 use super::{clip, finding, not_tested, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -42,7 +42,7 @@ pub const INFO: CheckInfo = CheckInfo {
     ],
     summary: "The identifier links About, Accessibility, Privacy, FOIA, No FEAR, performance, Inspector General and USA.gov",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

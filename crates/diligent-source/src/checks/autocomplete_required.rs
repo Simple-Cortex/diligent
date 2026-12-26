@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -23,6 +23,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.3.5"],
     summary: "Inputs collecting user data have an autocomplete token",
     absent_reason: "The document has no inputs matching user-data patterns.",
+    basis: CheckBasis::Heuristic,
 };
 
 const EXPECTED: &str =

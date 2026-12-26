@@ -74,6 +74,33 @@ impl State {
     }
 }
 
+/// What a check's evidence can decide.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CheckBasis {
+    /// Decides a binding criterion. May emit Fail. `informs` is non-empty.
+    Normative,
+    /// Informs a binding criterion but cannot decide it. Never emits Fail. `informs` is non-empty.
+    Heuristic,
+    /// Informs no rule. Never emits Fail. `informs` is empty.
+    Advisory,
+}
+
+impl CheckBasis {
+    /// True when the check may emit `Fail`; only [`CheckBasis::Normative`] can.
+    pub fn can_fail(self) -> bool {
+        matches!(self, CheckBasis::Normative)
+    }
+
+    /// Stable lowercase name used in the catalog JSON.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CheckBasis::Normative => "normative",
+            CheckBasis::Heuristic => "heuristic",
+            CheckBasis::Advisory => "advisory",
+        }
+    }
+}
+
 /// Static description of one check.
 #[derive(Debug)]
 pub struct CheckInfo {
@@ -89,9 +116,9 @@ pub struct CheckInfo {
     pub channel: &'static str,
     /// Why the check records `not_tested` when its preconditions are absent.
     pub absent_reason: &'static str,
-    /// True when the check can only say `pass`, `needs_review` or `not_tested`, because its rule is
-    /// pending or judged by presence. Each module header says why. A test enforces it.
-    pub never_fails: bool,
+    /// What the check's evidence can decide. Anything but `Normative` can only say `pass`,
+    /// `needs_review` or `not_tested`; each module header says why. A test enforces it.
+    pub basis: CheckBasis,
 }
 
 /// Names one capture file a finding rests on: kind, viewport and media mode.

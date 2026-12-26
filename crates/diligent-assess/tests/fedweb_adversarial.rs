@@ -253,7 +253,7 @@ fn all_fed_findings(dir: &Path) -> Vec<Finding> {
 
 fn assert_never_fail(findings: &[Finding]) {
     for f in findings {
-        if checks::never_fails(f.check_id) {
+        if checks::basis(f.check_id).is_some_and(|b| !b.can_fail()) {
             assert_ne!(f.state, State::Fail, "{} must never emit fail", f.check_id);
         }
     }
@@ -806,7 +806,7 @@ fn every_emitted_row_is_schema_valid() {
 }
 
 // ---------------------------------------------------------------------------
-// 13. Global invariant: no never_fails check emits fail across all synthetic cases
+// 13. Global invariant: no check that cannot fail emits fail across all synthetic cases
 // ---------------------------------------------------------------------------
 
 #[test]

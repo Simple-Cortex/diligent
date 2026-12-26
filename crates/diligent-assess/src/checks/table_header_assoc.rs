@@ -19,7 +19,7 @@ use serde_json::json;
 
 use super::{clip, finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -28,7 +28,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.3.1"],
     summary: "Table headers refer to cells in their table and apply to data cells",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No table with header cells or headers attributes in the baseline capture.",
 };
 

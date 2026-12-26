@@ -19,7 +19,7 @@
 use serde_json::json;
 
 use super::{finding, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -28,7 +28,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.3"],
     summary: "Live regions use the correct politeness for their content",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "No live regions (role=alert, aria-live, role=status) found.",
 };
 

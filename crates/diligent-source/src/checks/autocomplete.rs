@@ -13,7 +13,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 use super::autofill;
 
@@ -24,6 +24,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.3.5"],
     summary: "autocomplete values are valid autofill tokens",
     absent_reason: "No enabled, visible form control has an autocomplete value to validate.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "autocomplete is a valid HTML autofill token sequence";

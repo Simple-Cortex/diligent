@@ -351,3 +351,119 @@ test('comparison tokens are restored only as exact tokens: they cannot open a li
     assert.doesNotMatch(tail, /(^|[^\\])[[(*_]x /m);
   });
 });
+
+// ARCH-3: cheaper-fix hierarchy in section 7
+const repair = (id, over = {}) => ({
+  repair_id: id, finding_refs: ['f1'], task_refs: [], authority_constraints: [], impacted_locations: [], minimal_change: `change ${id}`,
+  structural_alternative: null, reasoning: 'r', expected_effects: [], risks: [], owner_decisions: [], acceptance_tests: [], evidence_to_collect: [], status: 'proposed', ...over
+});
+const finding = (id, severity) => ({ finding_id: id, rule_id: 'r', category: 'mandatory_failure', severity, observation: 'o', impact: 'i' });
+const section7 = text => text.slice(text.indexOf('## 7.'), text.indexOf('## 8.'));
+const render7 = (repairs, findings) => section7(renderReport({ auditId: 'demo', assessment: ASSESSMENT_BASE, repairs: { repairs }, findings: findings ? { findings } : undefined }));
+
+test('repairs.schema accepts each fix_tier and no fix_tier, and rejects an unknown tier', async () => {
+  const { validate } = await import('../scripts/lib/schema.mjs');
+  const schema = JSON.parse(await readFile(join(ROOT, 'schemas', 'repairs.schema.json'), 'utf8'));
+  const doc = repairs => ({ schema_version: '1.0.0', run_id: 'run-2026-10-17-abc123', repairs });
+  for (const tier of ['delete', 'platform', 'reuse', 'correct', 'add']) assert.equal(validate(schema, doc([repair('a', { fix_tier: tier })])).ok, true, tier);
+  assert.equal(validate(schema, doc([repair('a')])).ok, true, 'optional');
+  assert.equal(validate(schema, doc([repair('a', { fix_tier: 'rewrite' })])).ok, false);
+});
+
+test('section 7 orders repairs by tier, cheapest first, with Unclassified last', () => {
+  const text = render7([repair('r-none'), repair('r-add', { fix_tier: 'add' }), repair('r-del', { fix_tier: 'delete' }), repair('r-cor', { fix_tier: 'correct' }), repair('r-plat', { fix_tier: 'platform' }), repair('r-reuse', { fix_tier: 'reuse' })]);
+  const at = s => text.indexOf(s);
+  const heads = ['### Delete', '### Platform', '### Reuse', '### Correct', '### Add', '### Unclassified'].map(at);
+  assert.ok(heads.every(p => p >= 0) && [...heads].sort((a, b) => a - b).join() === heads.join(), 'headings in ladder order');
+  const ids = ['r-del', 'r-plat', 'r-reuse', 'r-cor', 'r-add', 'r-none'].map(id => at(`\`${id}\``));
+  assert.equal([...ids].sort((a, b) => a - b).join(), ids.join());
+  assert.match(text, /Repairs are ordered cheapest first among those that meet the obligation: delete, platform, reuse, correct, add\./);
+});
+
+test('within a tier, worst linked severity comes first, then repair_id', () => {
+  const findings = [finding('f-crit', 'critical'), finding('f-low', 'low'), finding('f-low2', 'low')];
+  const text = render7([
+    repair('a-low', { fix_tier: 'correct', finding_refs: ['f-low'] }),
+    repair('c-low', { fix_tier: 'correct', finding_refs: ['f-low2'] }),
+    repair('z-crit', { fix_tier: 'correct', finding_refs: ['f-crit'] }),
+    repair('b-unknown', { fix_tier: 'correct', finding_refs: ['f-missing'] }),
+    repair('y-mixed', { fix_tier: 'correct', finding_refs: ['f-low', 'f-crit'] })
+  ], findings);
+  // y-mixed ranks by its worst finding (critical), not its first (low).
+  const order = ['y-mixed', 'z-crit', 'a-low', 'c-low', 'b-unknown'].map(id => text.indexOf(`\`${id}\``));
+  assert.equal([...order].sort((a, b) => a - b).join(), order.join());
+  assert.ok(order.every(p => p >= 0));
+});
+
+test('minimal_change is rendered and escaped in section 7', () => {
+  const evil = '[click](http://evil) <img src=x onerror=1> | **b** ![p](u) # h';
+  for (const tier of ['correct', undefined]) {
+    const text = render7([repair('r1', { fix_tier: tier, minimal_change: evil })]);
+    assert.ok(text.includes('\\[click\\]\\(http://evil\\)'));
+    assert.ok(text.includes('\\<img src=x onerror=1\\>'));
+    assert.doesNotMatch(text, /(^|[^\\])\[click\]\(/m);
+    assert.doesNotMatch(text, /(^|[^\\])</m);
+    assert.doesNotMatch(text, /(^|[^\\])!\[/m);
+  }
+});
+
+test('with no tiers section 7 stays a flat list with no tier sub-headings', () => {
+  const text = render7([repair('r1'), repair('r2')]);
+  assert.doesNotMatch(text, /### /);
+  assert.doesNotMatch(text, /ordered cheapest first/);
+  assert.match(text, /- `r1` for `f1`: proposed\. Change: change r1/);
+});
+
+test('escalation failures are listed first and marked, and nothing changes without them', async () => {
+  await gated('mandatory-fail', async dir => {
+    const assessment = JSON.parse(await readFile(join(dir, 'ASSESSMENT.json'), 'utf8'));
+    const template = assessment.failures[0];
+    const failures = ['res-a', 'res-b', 'res-c', 'res-d'].map(result_id => ({ ...template, result_id }));
+    const render = escalations => renderReport({ auditId: 'demo', assessment: { ...assessment, failures }, escalations });
+    const order = text => text.split('\n').filter(line => line.startsWith('|') && line.includes('`res-')).map(line => `${line.match(/res-[a-d]/)[0]}${line.includes('(escalation)') ? '!' : ''}`);
+    assert.deepEqual(order(render(new Set(['res-b', 'res-d']))), ['res-b!', 'res-d!', 'res-a', 'res-c']);
+    assert.deepEqual(order(render(new Set())), ['res-a', 'res-b', 'res-c', 'res-d']);
+    assert.equal(render(new Set()), render(null));
+  });
+});
+
+test('the report reads the escalation flag from RESULTS.jsonl, and a bad row or file keeps the usual order', async () => {
+  await gated('mandatory-fail', async dir => {
+    const path = join(dir, 'RESULTS.jsonl');
+    const original = await readFile(path, 'utf8');
+    const failure = JSON.parse(await readFile(join(dir, 'ASSESSMENT.json'), 'utf8')).failures[0];
+    const marked = original.split('\n').filter(Boolean).map(line => {
+      const row = JSON.parse(line);
+      return JSON.stringify(row.result_id === failure.result_id ? { ...row, extensions: { 'diligent.assess': { escalation: true } } } : row);
+    });
+    const report = async () => {
+      const result = await run('scripts/report.mjs', ['--dir', dir]);
+      assert.equal(result.code, 0, result.stderr);
+      return readFile(join(dir, 'REPORT.md'), 'utf8');
+    };
+    await writeFile(path, `${marked.join('\n')}\nnot json\n`);
+    assert.match(await report(), /\(escalation\)/);
+    await writeFile(path, 'not json\n');
+    assert.doesNotMatch(await report(), /\(escalation\)/);
+    await rm(path);
+    assert.doesNotMatch(await report(), /\(escalation\)/);
+  });
+});
+
+test('the report ignores a flag on a row that is not a fail or does not validate', async () => {
+  await gated('mandatory-fail', async dir => {
+    const path = join(dir, 'RESULTS.jsonl');
+    const failure = JSON.parse(await readFile(join(dir, 'ASSESSMENT.json'), 'utf8')).failures[0];
+    const rows = (await readFile(path, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line));
+    const flagged = { ...rows.find(row => row.result_id === failure.result_id), extensions: { 'diligent.assess': { escalation: true } } };
+    for (const [why, row] of [['not a fail', { ...flagged, status: 'needs_review' }], ['invalid row', { ...flagged, unknown_field: true }]]) {
+      await writeFile(path, `${JSON.stringify(row)}\n`);
+      const result = await run('scripts/report.mjs', ['--dir', dir]);
+      assert.equal(result.code, 0, result.stderr);
+      assert.doesNotMatch(await readFile(join(dir, 'REPORT.md'), 'utf8'), /\(escalation\)/, why);
+    }
+    await writeFile(path, `${JSON.stringify(flagged)}\n`);
+    await run('scripts/report.mjs', ['--dir', dir]);
+    assert.match(await readFile(join(dir, 'REPORT.md'), 'utf8'), /\(escalation\)/);
+  });
+});

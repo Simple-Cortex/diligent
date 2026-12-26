@@ -26,7 +26,7 @@ use super::fed_common::{raw_text, with_ax};
 use super::{clip, finding, Ctx};
 use crate::capture_view::CaptureView;
 use crate::inventory::{Inventory, InventoryState};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -35,7 +35,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-33"],
     summary: "The rendered title has at least 20 characters and no other page shares it",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

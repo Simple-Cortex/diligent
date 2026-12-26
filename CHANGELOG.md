@@ -10,6 +10,44 @@ belongs here and what stays in the development log.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-25
+
+The report now leads with failures that can lock people out and orders repairs by the cheapest way to fix them, every check says whether it is normative, heuristic or advisory, and `assess` warns when its own findings contradict each other. The engine no longer has to be installed by hand: the first command that needs it downloads it, and releases from this one on are signed so the download is verified before it is used. With `DILIGENT_ENGINE=node`, `diligent audit` now exits 3 instead of running the binary. No check is added and no rule changes. The companion binary has 33 browser checks and 23 source checks. Rules stay at `research` or `draft`, so an automated result is still evidence for a person to weigh, not a legal conclusion.
+
+### Added
+
+- Escalation marker: a `fail` from a check whose failure can lock people out (missing accessible name, no visible focus indicator, content lost at 320 px or with text spacing, contrast below the ratio) carries `"escalation": true` in its result row. `REPORT.md` lists those failures first in the section 2 table, marked "(escalation)". `checks list --json` prints `escalation` on every check, and the assess and source scan summaries print `escalation_count`. Order only: states, severities, gates and exit codes are unchanged.
+- Self-check after `assess`: warnings when Diligent's own findings contradict each other (identical findings, `pass` and `fail` from one check on one element, a `fail` without a rule, evidence or a normative check, or the two name checks disagreeing). Listed in `self_check_warnings` (at most 50, with `self_check_warning_count`), on stderr, and in the `RUN.json` run warnings. Findings, gates and exit codes are unchanged.
+- Optional `fix_tier` on each repair in `REPAIRS.json` (`delete`, `platform`, `reuse`, `correct`, `add`). Section 7 of the report now lists repairs cheapest tier first, then by the worst linked severity, and shows each repair's minimal change. Reports without tiers keep a flat list.
+- `basis` on every browser and source check (`normative`, `heuristic` or `advisory`), printed by `checks list --json`. A `normative` check decides a binding criterion and may fail; a `heuristic` check informs one but only records pass, needs_review or not_tested; an `advisory` check informs no rule. Six source checks (`SRC-ACCESSIBLE-AUTH`, `SRC-AUTOCOMPLETE-REQUIRED`, `SRC-BANNER-PRESENT`, `SRC-HEADING-ORDER`, `SRC-IDENTIFIER-LINKS`, `SRC-META-DESCRIPTION`) are `heuristic`. See `docs/supported-checks.md`.
+- First-run engine install. The first command that needs the engine (`diligent audit`, `diligent gate`, `diligent rules validate`) downloads the matching `diligent-rs` from the public Release over HTTPS, checks it against `SHA256SUMS`, validates the archive before extracting, and installs it per user under `${XDG_DATA_HOME:-$HOME/.local/share}/diligent/engine/<version>/`. It runs on macOS (Apple silicon and Intel) and Linux x86-64; other platforms get a message and the build-from-source command.
+- `diligent engine install [--force]` and `diligent engine status [--json]`.
+- Release signing. The release workflow signs `SHA256SUMS` with an Ed25519 key and attaches `SHA256SUMS.sig`; the installer verifies it against `keys/release-signing-ed25519.pub.pem` before trusting any checksum, and the release workflow refuses to publish unsigned. The key file can hold several public keys for rotation. Releases before 0.3.1 are unsigned and are not installed automatically.
+- After a failed automatic install the CLI pauses automatic attempts for an hour; `diligent engine install` ignores the pause, and a different package version is not paused by it. Automatic downloads time out after 30 seconds.
+- A command that runs without an engine prints "no engine installed, so 0 automated checks will run", and `REPORT.md` opens with "0 automated checks ran: the diligent-rs engine was not installed." when the run recorded no engine.
+
+### Changed
+
+- The `never_fails` field is removed from the Rust `CheckInfo` in `diligent-assess`; `CheckInfo::basis` replaces it. No check outcome, id or rule mapping changes.
+- Notes for authorities A61 and A78 record two later federal final rules. One amends 45 CFR 84.4(g) from 2027-01-04 and leaves the web accessibility subpart and its compliance dates unchanged. The other amended 28 CFR 42.104 from 2025-12-10 and leaves 42.405 unchanged. No rule, date or check changes.
+- Release archives are built as plain ustar with no extended attributes, and the installer refuses pax headers. `gate --help` and `rules validate --help` never download.
+- `diligent audit` under `DILIGENT_ENGINE=node` now exits 3. In 0.3.0 it still ran the binary. That mode now stops every command from using the binary to do its work; `diligent engine status`, `diligent init` and `diligent --version --json` still probe an installed binary to report it.
+- The rule that the skill never downloads anything is replaced. `DILIGENT_AUTO_INSTALL=0` (or `DILIGENT_ENGINE=node`) turns the download off, and a set `DILIGENT_RS_BIN` is never replaced by a download. `SKILL.md` now starts every audit with `diligent engine status`.
+
+### Deprecated
+
+- `never_fails` in the `checks list --json` browser entries. It is kept for 0.3.x and equals "basis is not `normative`"; read `basis` instead.
+
+### Fixed
+
+- An image button named only by a `<label>` (by `for` or by wrapping it) was reported as having no name. It now passes `BRW-AX-NAME-REQUIRED` when the browser computes a name from the label, including a label that holds only an image with alt text. An image button with no name, or only the browser's default, still fails.
+- `BRW-PRESENTATIONAL-CHILDREN` could report one element as both passing and failing: a focusable element with a presentational-children role inside another one got a `fail` as a Tab stop and a `pass` as an owner. It now gets only the `fail`. The overall result was already a failure: the summary keeps the worst state per check and the gate counts every `fail`.
+- Shortening long text could cut an emoji or similar character in half and leave invalid text in `REVIEW-QUEUE.json` or `RUN.json`, which the companion binary cannot read; an unreadable `RUN.json` was then left without updates. Text is now cut between whole characters.
+
+### Known limitations
+
+- An image button whose `aria-labelledby` points at an existing element that gives no name (an empty element, the button itself, or another unnamed image button) still passes `BRW-AX-NAME-REQUIRED`. The check confirms only that the referenced id exists.
+
 ## [0.3.0] - 2026-11-02
 
 New accessibility checks and a first record of state accessibility and privacy law. Eight checks are new (five browser, three source), the SVG naming check is extended, and research-status authorities A70 to A78 are added for seven states and for Title VI. The new checks report needs_review rather than a pass or a fail whenever their evidence cannot settle the question, and every new DOM walk is bounded. The companion binary now has 33 browser checks and 23 source checks. Rules stay at `research` or `draft`, so an automated result is still evidence for a person to weigh, not a legal conclusion.

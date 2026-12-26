@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use scraper::ElementRef;
 use serde_json::{json, Value};
 
+use crate::checks;
 use crate::dom::{self, Ctx};
 use crate::model::{
     CheckInfo, CheckResult, EvidenceRecord, Finding, Redaction, SourceRef, State, COLLECTOR,
@@ -211,17 +212,18 @@ impl<'a> Emitter<'a> {
             supersedes_result_id: None,
             extensions: {
                 let mut ext = serde_json::Map::new();
-                ext.insert(
-                    EXTENSION_KEY.to_string(),
-                    json!({
-                        "scope": "static",
-                        "instance": selector,
-                        "source_path": self.source.path,
-                        "line": pos.map(|p| p.line),
-                        "act_rule_ids": info.act,
-                        "rule_ids": rule_ids,
-                    }),
-                );
+                let mut source = json!({
+                    "scope": "static",
+                    "instance": selector,
+                    "source_path": self.source.path,
+                    "line": pos.map(|p| p.line),
+                    "act_rule_ids": info.act,
+                    "rule_ids": rule_ids,
+                });
+                if outcome.state == State::Fail && checks::ESCALATION_CHECKS.contains(&info.id) {
+                    source["escalation"] = json!(true);
+                }
+                ext.insert(EXTENSION_KEY.to_string(), source);
                 Value::Object(ext)
             },
         };

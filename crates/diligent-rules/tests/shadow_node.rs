@@ -162,23 +162,13 @@ fn mutated_data_both_engines_reject_dangling_authority() {
     std::fs::create_dir_all(&tmp).unwrap();
     copy_data_root(&tmp);
 
-    // Mutate: change a rule's authority_id to a non-existent one.
-    let packs_dir = tmp.join("rules").join("packs");
-    let first_pack = std::fs::read_dir(&packs_dir)
-        .unwrap()
-        .filter_map(|e| e.ok())
-        .find(|e| e.path().extension().is_some_and(|ext| ext == "json"))
-        .expect("at least one pack file")
-        .path();
-    let mut doc: Value =
-        serde_json::from_str(&std::fs::read_to_string(&first_pack).unwrap()).unwrap();
+    // Mutate: change a rule's authority_id to a non-existent one. The pack is named, not the
+    // first one listed: listing order varies, and only normative rules have the id checked.
+    let pack = tmp.join("rules/packs/a11y-wcag20-aa.json");
+    let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&pack).unwrap()).unwrap();
     let rules = doc["rules"].as_array_mut().unwrap();
-    if let Some(rule) = rules.first_mut() {
-        if let Some(auth) = rule.get_mut("authority") {
-            auth["authority_id"] = Value::String("A99999".to_string());
-        }
-    }
-    std::fs::write(&first_pack, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    rules[0]["authority"]["authority_id"] = Value::String("A99999".to_string());
+    std::fs::write(&pack, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
 
     let node_result = run_node_validator(&tmp);
     let Some((node_ok, node_errors)) = node_result else {

@@ -12,7 +12,7 @@
 use serde_json::json;
 
 use super::{finding, not_tested, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -21,7 +21,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.2"],
     summary: "No element hidden with aria-hidden=\"true\" can receive keyboard focus",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No element has aria-hidden=\"true\".",
 };
 

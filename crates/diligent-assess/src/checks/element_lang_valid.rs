@@ -20,7 +20,7 @@ use serde_json::json;
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
 use crate::lang_tags::{check_lang, LangCheck};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -29,7 +29,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-3.1.2"],
     summary: "lang attributes on elements are valid language tags",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No element other than html has a non-empty lang or xml:lang attribute with visible text of its own.",
 };
 

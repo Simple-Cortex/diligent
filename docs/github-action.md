@@ -3,14 +3,14 @@
 The Action audits one URL, writes a SARIF file for code scanning, and fails the job only on the condition you choose. It does not certify anything. A pass applies to the declared scope and the sampled pages only.
 
 ```yaml
-uses: Simple-Cortex/diligent@v0.3.0
+uses: Simple-Cortex/diligent@v0.3.1
 ```
 
 ## Requirements
 
 - A Linux x86-64 runner such as `ubuntu-latest`. The release builds no Windows binary and no Linux arm64 binary, so the Action refuses to run elsewhere.
 - Chrome on the runner as `google-chrome`, which the GitHub-hosted Ubuntu image has. Set `DILIGENT_CHROME` in the job environment to use another Chrome.
-- The Action downloads the `diligent-rs` binary from the release and verifies it against `SHA256SUMS` before running it. A checksum mismatch stops the job. The Node skill itself never downloads anything, so the download happens here, in the open, and nowhere else.
+- The Action downloads the `diligent-rs` binary from the release and verifies it against `SHA256SUMS` before running it. A checksum mismatch stops the job. The Action downloads in its own step. Outside the Action, the CLI downloads the engine once on first use; see `docs/install.md`.
 - No npm install. The Action runs the Node code in its own checkout, and the package has no dependencies.
 
 ## Inputs
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.3.0
+      - uses: Simple-Cortex/diligent@v0.3.1
         with:
           url: https://www.example.gov/
           facts-file: .diligent-facts.json
@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.3.0
+      - uses: Simple-Cortex/diligent@v0.3.1
         with:
           url: https://staging.example.gov/
           facts-file: .diligent-facts.json
@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Simple-Cortex/diligent@v0.3.0
+      - uses: Simple-Cortex/diligent@v0.3.1
         with:
           url: https://staging.example.gov/
           facts-file: .diligent-facts.json

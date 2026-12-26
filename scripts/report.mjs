@@ -274,7 +274,28 @@ export function renderComponentNotice(baseline) {
   return out;
 }
 
-export function renderReport({ auditId, assessment, run, brief, findings, applicability, repairs, verification, rulesLock, authoritiesLock, evidence, scope, signals = null, signalsProblem = null, signalsSkipped = 0, wcag = null, componentBaseline = null }) {
+const FIX_TIERS = [['delete', 'Delete'], ['platform', 'Platform'], ['reuse', 'Reuse'], ['correct', 'Correct'], ['add', 'Add']];
+const SEVERITY_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+
+/** Section 7 repair list. Ordered by fix_tier (cheapest first), then worst linked severity, then repair_id; flat when no repair has a tier. */
+function renderRepairs(repairs, findings) {
+  const severityOf = new Map((findings?.findings || []).map(f => [f.finding_id, f.severity]));
+  const worst = r => Math.min(4, ...(r.finding_refs || []).map(ref => SEVERITY_RANK[severityOf.get(ref)] ?? 4));
+  const order = (a, b) => worst(a) - worst(b) || (a.repair_id < b.repair_id ? -1 : a.repair_id > b.repair_id ? 1 : 0);
+  const line = r => `${code(r.repair_id)} for ${(r.finding_refs || []).map(x => code(x)).join(', ') || 'no finding'}: ${clip(r.status, 30)}${r.minimal_change ? `. Change: ${clip(r.minimal_change, 400)}` : ''}`;
+  if (!repairs.some(r => FIX_TIERS.some(([id]) => id === r.fix_tier))) return [bullet(repairs.map(line))];
+  const out = ['Repairs are ordered cheapest first among those that meet the obligation: delete, platform, reuse, correct, add.', ''];
+  const groups = [...FIX_TIERS, [undefined, 'Unclassified']];
+  for (const [id, label] of groups) {
+    const members = repairs.filter(r => (id === undefined ? !FIX_TIERS.some(([t]) => t === r.fix_tier) : r.fix_tier === id)).sort(order);
+    if (!members.length) continue;
+    out.push(`### ${label}`, '', bullet(members.map(line)), '');
+  }
+  if (out[out.length - 1] === '') out.pop();
+  return out;
+}
+
+export function renderReport({ auditId, assessment, run, brief, findings, applicability, repairs, verification, rulesLock, authoritiesLock, evidence, scope, signals = null, signalsProblem = null, signalsSkipped = 0, wcag = null, componentBaseline = null, escalations = null }) {
   const out = [];
   const target = brief?.service_name ? `${clip(brief.service_name, 120)} (${code(auditId)})` : code(auditId);
   const profile = code(run?.profile_id || rulesLock?.profile?.profile_id || 'not recorded');
@@ -289,6 +310,10 @@ export function renderReport({ auditId, assessment, run, brief, findings, applic
   out.push('');
   out.push(`> ${clip(assessment.claim_boundary, 600)}`);
   out.push('');
+  if (run?.engine?.name === 'node-fallback') {
+    out.push('> **0 automated checks ran: the diligent-rs engine was not installed.** Nothing here is a pass by silence. Run `diligent engine install` and audit again.');
+    out.push('');
+  }
   out.push(...renderComponentNotice(componentBaseline));
 
   // 1
@@ -314,7 +339,14 @@ export function renderReport({ auditId, assessment, run, brief, findings, applic
   out.push('');
   if (assessment.failures.length === 0) out.push('No confirmed failure of an applicable mandatory obligation is recorded. This does not mean the site passes. See sections 3, 4 and 6 for what is unresolved.');
   else {
-    out.push(table(['Obligation', 'Check', 'Instance', 'Result'], assessment.failures.map(f => [f.obligation_id, f.check_id, f.instance_id, f.result_id].map(v => code(v)))));
+    // Escalations first; the sort is stable, so the rest of the order is untouched.
+    const escalated = f => Boolean(escalations?.has(f.result_id));
+    const failures = [...assessment.failures].sort((a, b) => escalated(b) - escalated(a));
+    out.push(table(['Obligation', 'Check', 'Instance', 'Result'], failures.map(f => {
+      const [obligation, check, instance, result] = [f.obligation_id, f.check_id, f.instance_id, f.result_id].map(v => code(v));
+      return [obligation, escalated(f) ? `${check} (escalation)` : check, instance, result];
+    })));
+    if (failures.some(escalated)) out.push('', 'Failures marked (escalation) can lock people out and are listed first. The mark changes the order only, not the status.');
   }
   const mandatory = (findings?.findings || []).filter(f => f.category === 'mandatory_failure');
   if (mandatory.length) {
@@ -388,7 +420,7 @@ export function renderReport({ auditId, assessment, run, brief, findings, applic
   out.push('');
   if (!repairs && !verification) out.push('No repair plan and no verification exist. Their absence is shown here on purpose; a proposal is never evidence of resolution.');
   else {
-    if (repairs) out.push(bullet(repairs.repairs.map(r => `${code(r.repair_id)} for ${r.finding_refs.map(x => code(x)).join(', ') || 'no finding'}: ${clip(r.status, 30)}`)));
+    if (repairs) out.push(...renderRepairs(repairs.repairs, findings));
     else out.push(unavailable('REPAIRS.json'));
     out.push('');
     if (verification) out.push(`Verification: ${clip(verification.status, 30)}. New failures: ${verification.new_failures.length}. Remaining review: ${verification.remaining_review.length}.`);
@@ -474,6 +506,16 @@ async function main() {
     optional.signalsSkipped = nonBlank - optional.signals.length;
   } else if (signalsFile.exists) {
     optional.signalsProblem = `the file could not be read (${signalsFile.errors.length} error${signalsFile.errors.length === 1 ? '' : 's'}).`;
+  }
+  // Escalation only reorders the failures table. Valid rows count and bad lines are skipped; with no
+  // readable file the usual order is kept.
+  const resultsFile = await loadArtifact(dir, 'RESULTS.jsonl').catch(() => ({ exists: false }));
+  optional.escalations = new Set();
+  if (resultsFile.exists && resultsFile.data) {
+    for (const row of resultsFile.data) {
+      if (!Object.values(row?.extensions ?? {}).some(extension => extension?.escalation === true)) continue;
+      if ((await validateData('check-result', row, 'RESULTS.jsonl')).ok && row.status === 'fail') optional.escalations.add(row.result_id);
+    }
   }
   const componentFile = await loadArtifact(dir, 'COMPONENT-BASELINE.json');
   if (componentFile.exists && !componentFile.ok) { console.error('diligent report: COMPONENT-BASELINE.json is invalid; refusing to render it.'); return 3; }

@@ -7,9 +7,9 @@ import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  PACKAGE_ROOT, UsageError, advanceRun, appendEvent, atomicWriteJson, loadArtifact, nowIso, pathExists, resolveRoot, sha256File, validateData
+  PACKAGE_ROOT, UsageError, advanceRun, appendEvent, atomicWriteJson, loadArtifact, nowIso, pathExists, resolveRoot, sha256File, validateData, clipText
 } from '../artifacts.mjs';
-import { ENGINE_MISSING_MESSAGE, pageSlug, probeBinary, runEngine, runNode, tryJson } from './engine.mjs';
+import { ENGINE_MISSING_MESSAGE, NODE_ONLY_MESSAGE, ensureEngine, pageSlug, runEngine, runNode, tryJson } from './engine.mjs';
 import { applyFacts, assertKnownFacts, knownFactIds, readFactsInput } from './facts.mjs';
 import { MergeError, mergeSources, writeMerged } from './merge.mjs';
 import { buildAuditPlan, loadProfileData, selectPages } from './plan.mjs';
@@ -23,11 +23,22 @@ const stderrHead = (text, lines = 20) => String(text ?? '').split('\n').map(l =>
 /** One diagnostic block for a failed engine call: exit code, error kind and message from --json, then stderr. */
 function failureDetail(label, result) {
   const error = tryJson(result.stdout)?.error;
-  const head = `${label}: exit ${result.code}${error?.kind ? `, kind ${error.kind}` : ''}${error?.message ? `, message: ${String(error.message).replace(/\s+/g, ' ').slice(0, 300)}` : ''}`;
+  const head = `${label}: exit ${result.code}${error?.kind ? `, kind ${error.kind}` : ''}${error?.message ? `, message: ${clipText(String(error.message).replace(/\s+/g, ' '), 300)}` : ''}`;
   const tail = stderrHead(result.stderr);
   return tail ? `${head}\n${tail}` : head;
 }
-const capDetail = parts => (parts.length ? parts.join('\n').slice(0, DETAIL_CAP) : null);
+/** Control characters and the bidi controls that can reorder how a line reads. */
+const CONTROL_AND_BIDI = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
+/** Self-check messages quote page selectors, so strip control and bidi characters and clip before recording. */
+function selfCheckWarning(url, stdout) {
+  const summary = tryJson(stdout);
+  const listed = summary?.self_check_warnings;
+  if (!Array.isArray(listed) || listed.length === 0) return null;
+  const count = Number.isInteger(summary.self_check_warning_count) ? summary.self_check_warning_count : listed.length;
+  const shown = listed.slice(0, 3).map(w => clipText(String(w?.message ?? '').replace(CONTROL_AND_BIDI, ' '), 300));
+  return `assess: ${url} self-check: ${count} warning${count === 1 ? '' : 's'} about Diligent's own output; ${shown.join('; ')}`;
+}
+const capDetail = parts => (parts.length ? clipText(parts.join('\n'), DETAIL_CAP) : null);
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const EVENT_STAGE = {
@@ -72,8 +83,8 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
   const dataRoot = options.dataRoot ? resolve(options.dataRoot) : PACKAGE_ROOT;
   const profileId = options.profile || 'us-federal-public-web';
 
-  const engine = probeBinary(env);
-  if (!engine.ok) return { exit: 3, message: ENGINE_MISSING_MESSAGE, summary: null };
+  const engine = await ensureEngine(env);
+  if (!engine.ok) return { exit: 3, message: env.DILIGENT_ENGINE === 'node' ? NODE_ONLY_MESSAGE : ENGINE_MISSING_MESSAGE, summary: null };
 
   let profileData;
   try { profileData = await loadProfileData(dataRoot, profileId); } catch (error) {
@@ -125,7 +136,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
     const entry = { name, state: outcome.state || 'done', exit_code: outcome.exit_code ?? 0, duration_ms: Date.now() - started, warning: outcome.warning ?? null, detail: outcome.detail ?? null };
     stages.push(entry);
     if (entry.warning) warnings.push(`${name}: ${entry.warning}`);
-    if (runId) await appendEvent(dir, { run_id: runId, stage: EVENT_STAGE[name], event: `stage_${name}_${entry.state}`, detail: entry.warning ? entry.warning.slice(0, 500) : `exit ${entry.exit_code}` });
+    if (runId) await appendEvent(dir, { run_id: runId, stage: EVENT_STAGE[name], event: `stage_${name}_${entry.state}`, detail: entry.warning ? clipText(entry.warning, 500) : `exit ${entry.exit_code}` });
     log(`stage ${name}: ${entry.state}${entry.warning ? ` (${entry.warning})` : ''}`);
     if (entry.state === 'failed') failed = true;
     return entry;
@@ -138,7 +149,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
     const summary = tryJson(result.stdout);
     if (result.code !== 0 || !summary?.run_id) {
       if (result.code === 2) throw new UsageError(result.stderr.replace(/^diligent: /, '').trim() || 'init rejected the arguments');
-      return { state: 'failed', exit_code: 3, warning: `init failed (exit ${result.code}): ${result.stderr.trim().slice(0, 300)}` };
+      return { state: 'failed', exit_code: 3, warning: `init failed (exit ${result.code}): ${clipText(result.stderr.trim(), 300)}` };
     }
     runId = summary.run_id;
     const existing = await loadArtifact(join(dir, 'runs', runId), 'RUN.json');
@@ -174,7 +185,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
   await record('applicability', async () => {
     const out = join(dir, 'APPLICABILITY.json');
     const result = await runEngine(['applicability', '--scope', join(dir, 'SCOPE.json'), '--profile', profileId, '--data-root', dataRoot, '--run-id', runId, '--out', out, '--json'], { env });
-    if (result.code !== 0) return { state: 'failed', exit_code: result.code, detail: capDetail([failureDetail('applicability', result)]), warning: `applicability exited ${result.code}: ${result.stderr.trim().slice(0, 300)}` };
+    if (result.code !== 0) return { state: 'failed', exit_code: result.code, detail: capDetail([failureDetail('applicability', result)]), warning: `applicability exited ${result.code}: ${clipText(result.stderr.trim(), 300)}` };
     const loaded = await loadArtifact(dir, 'APPLICABILITY.json');
     if (!loaded.ok) return { state: 'failed', exit_code: 3, warning: `APPLICABILITY.json is invalid: ${loaded.errors.slice(0, 2).join('; ')}` };
     return {};
@@ -214,7 +225,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
     if (processesFile) args.push('--processes', processesFile);
     if (options.allowPrivate) args.push('--allow-private');
     const result = await runEngine(args, { env });
-    if (result.code !== 0 && result.code !== 2) return { state: 'failed', exit_code: result.code, detail: capDetail([failureDetail('inventory', result)]), warning: `inventory exited ${result.code}: ${result.stderr.trim().slice(0, 300)}` };
+    if (result.code !== 0 && result.code !== 2) return { state: 'failed', exit_code: result.code, detail: capDetail([failureDetail('inventory', result)]), warning: `inventory exited ${result.code}: ${clipText(result.stderr.trim(), 300)}` };
     for (const name of ['INVENTORY.json', 'SAMPLE.json']) {
       if (!(await pathExists(join(out, name)))) return { state: 'failed', exit_code: 3, warning: `inventory wrote no ${name}` };
       await copyFile(join(out, name), join(dir, name));
@@ -271,7 +282,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
       if (result.code === 0) { rec.collect = 'collected'; ok++; continue; }
       const kind = tryJson(result.stdout)?.error?.kind ?? null;
       details.push(failureDetail(page.url, result));
-      if (result.code === 2) { rec.collect = 'blocked'; rec.error = kind ?? 'blocked'; blocked++; warnings.push(`collect: ${page.url} was blocked (${rec.error})`); } else { rec.collect = 'failed'; rec.error = kind ?? `exit ${result.code}`; broken++; warnings.push(`collect: ${page.url} failed (${rec.error}); ${result.stderr.trim().slice(0, 200)}`); }
+      if (result.code === 2) { rec.collect = 'blocked'; rec.error = kind ?? 'blocked'; blocked++; warnings.push(`collect: ${page.url} was blocked (${rec.error})`); } else { rec.collect = 'failed'; rec.error = kind ?? `exit ${result.code}`; broken++; warnings.push(`collect: ${page.url} failed (${rec.error}); ${clipText(result.stderr.trim(), 200)}`); }
     }
     if (selection.pages.length > 0 && ok === 0) return { state: 'partial', exit_code: 3, detail: capDetail(details), warning: `no page could be collected (${blocked} blocked, ${broken} failed). Is Chrome installed? Set DILIGENT_CHROME or pass --chrome-path` };
     return blocked + broken ? { state: 'partial', exit_code: 2, detail: capDetail(details), warning: `${ok} of ${selection.pages.length} pages collected; ${blocked} blocked and ${broken} failed pages are untested` } : {};
@@ -292,7 +303,11 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
       // Corroboration off means off: a capture that carries an axe_result must not be corroborated.
       if (!corroboration.applied) args.push('--no-corroborate');
       const result = await runEngine(args, { env });
-      if ([0, 1, 2].includes(result.code) && (await pathExists(join(out, 'RESULTS.jsonl')))) { rec.assess = 'assessed'; ok++; } else { rec.assess = 'failed'; rec.error = `assess exit ${result.code}`; broken++; details.push(failureDetail(rec.url, result)); warnings.push(`assess: ${rec.url} failed (exit ${result.code}); ${result.stderr.trim().slice(0, 200)}`); }
+      if ([0, 1, 2].includes(result.code) && (await pathExists(join(out, 'RESULTS.jsonl')))) {
+        rec.assess = 'assessed'; ok++;
+        const selfCheck = selfCheckWarning(rec.url, result.stdout);
+        if (selfCheck) warnings.push(selfCheck);
+      } else { rec.assess = 'failed'; rec.error = `assess exit ${result.code}`; broken++; details.push(failureDetail(rec.url, result)); warnings.push(`assess: ${rec.url} failed (exit ${result.code}); ${clipText(result.stderr.trim(), 200)}`); }
     }
     return broken ? { state: 'partial', exit_code: 2, detail: capDetail(details), warning: `${broken} page${broken === 1 ? '' : 's'} could not be assessed` } : {};
   });
@@ -307,7 +322,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
     if (options.allowPrivate) args.push('--allow-private');
     const result = await runEngine(args, { env });
     if ([0, 1, 2].includes(result.code) && (await pathExists(join(out, 'RESULTS.jsonl')))) { infraRan = true; return {}; }
-    return { state: 'partial', exit_code: result.code, detail: capDetail([failureDetail(origin, result)]), warning: `infra exited ${result.code} and wrote no results: ${result.stderr.trim().slice(0, 200)}` };
+    return { state: 'partial', exit_code: result.code, detail: capDetail([failureDetail(origin, result)]), warning: `infra exited ${result.code} and wrote no results: ${clipText(result.stderr.trim(), 200)}` };
   });
 
   // 9. merge
@@ -330,7 +345,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
   await record('gate', async () => {
     const result = await runNode(join(SCRIPTS, 'gate.mjs'), ['--dir', dir], { env });
     gateExit = result.code;
-    return result.code === 3 ? { state: 'failed', exit_code: 3, warning: `gate exited 3: ${result.stderr.trim().slice(0, 300)}` } : { exit_code: result.code };
+    return result.code === 3 ? { state: 'failed', exit_code: 3, warning: `gate exited 3: ${clipText(result.stderr.trim(), 300)}` } : { exit_code: result.code };
   });
   if (!failed && storybookMode) {
     await record('component-gate', async () => {
@@ -345,7 +360,7 @@ export async function runAudit(options, { log = () => {}, env = process.env } = 
   if (!failed) {
     await record('report', async () => {
       const result = await runNode(join(SCRIPTS, 'report.mjs'), ['--dir', dir, '--data-root', dataRoot], { env });
-      if (result.code !== 0) return { state: 'failed', exit_code: result.code, warning: `report exited ${result.code}: ${result.stderr.trim().slice(0, 300)}` };
+      if (result.code !== 0) return { state: 'failed', exit_code: result.code, warning: `report exited ${result.code}: ${clipText(result.stderr.trim(), 300)}` };
       reportPath = join(dir, 'REPORT.md');
       return {};
     });

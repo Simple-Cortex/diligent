@@ -15,7 +15,7 @@
 use serde_json::json;
 
 use super::{finding, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -24,7 +24,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.7"],
     summary: "Each element reached with Tab shows a visible focus indicator",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason:
         "The focus walk found no focusable element, or the capture has no focus_order file.",
 };

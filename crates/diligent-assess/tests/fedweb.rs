@@ -111,7 +111,7 @@ fn pending_and_presence_only_checks_never_fail_over_every_fixture() {
             }
         };
         for f in checks::run(&set) {
-            if checks::never_fails(f.check_id) && f.state == State::Fail {
+            if checks::basis(f.check_id).is_some_and(|b| !b.can_fail()) && f.state == State::Fail {
                 problems.push(format!(
                     "{}: {} emitted fail on {}",
                     case.id, f.check_id, f.instance
@@ -911,7 +911,7 @@ fn the_federal_checks_survive_an_empty_page() {
         let rows: Vec<&Finding> = findings.iter().filter(|f| f.check_id == info.id).collect();
         assert!(!rows.is_empty(), "{} produced no row", info.id);
         for r in rows {
-            if info.never_fails {
+            if !info.basis.can_fail() {
                 assert_ne!(r.state, State::Fail, "{}", info.id);
             }
         }

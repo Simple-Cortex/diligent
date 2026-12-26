@@ -185,6 +185,12 @@ export async function appendEvent(dir, { run_id, stage, event, artifact = null, 
   return record;
 }
 
+/**
+ * Clips by code point and replaces lone surrogates. A cut emoji would otherwise leave a lone surrogate
+ * in RUN.json or REVIEW-QUEUE.json, which the Rust reader rejects.
+ */
+export const clipText = (value, max) => Array.from(String(value ?? '')).slice(0, max).join('').toWellFormed();
+
 export function newRunId(date = new Date()) {
   return `run-${date.toISOString().slice(0, 10)}-${randomBytes(3).toString('hex')}`;
 }

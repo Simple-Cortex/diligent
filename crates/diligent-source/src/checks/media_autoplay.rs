@@ -12,7 +12,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -21,6 +21,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.2"],
     summary: "Autoplaying unmuted media offers controls",
     absent_reason: "No visible audio or video element autoplays with sound.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "audio/video with autoplay and no muted attribute has controls";

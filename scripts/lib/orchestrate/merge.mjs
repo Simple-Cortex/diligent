@@ -5,7 +5,7 @@
  */
 import { copyFile, lstat, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { atomicWriteJson, atomicWriteJsonl, loadArtifact, pathExists, sha256 } from '../artifacts.mjs';
+import { atomicWriteJson, atomicWriteJsonl, clipText, loadArtifact, pathExists, sha256 } from '../artifacts.mjs';
 
 export class MergeError extends Error {}
 
@@ -122,7 +122,7 @@ export function buildReviewQueue({ runId, results, rules }) {
       kind: 'human',
       task: `result_review: ${row.check_id} on ${row.instance_id}`,
       owner_role: entry?.rule.owner_role ?? 'reviewer',
-      blocking_reason: (observed.replace(/\s+/g, ' ').trim() || 'The check could not decide; a person must confirm the result.').slice(0, 400),
+      blocking_reason: clipText(observed.replace(/\s+/g, ' ').trim() || 'The check could not decide; a person must confirm the result.', 400),
       obligation_id: row.obligation_id,
       status: 'open',
       evidence_refs: [...(row.evidence_refs || [])],

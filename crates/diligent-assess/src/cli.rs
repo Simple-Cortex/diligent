@@ -163,6 +163,9 @@ pub fn run_cli(args: &[String]) -> u8 {
         }
     }
     let s = &report.summary;
+    for w in &s.self_check_warnings {
+        eprintln!("self-check: {}", w.message);
+    }
     if parsed.json {
         match serde_json::to_string_pretty(s) {
             Ok(text) => println!("{text}"),

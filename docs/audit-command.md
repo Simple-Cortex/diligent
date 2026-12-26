@@ -6,7 +6,7 @@ One command that runs the whole chain against a live site: scope, applicability,
 diligent audit --url https://example.gov/ my-audit --facts references/facts/us-federal-public-web.example.json
 ```
 
-The binary is required and is never downloaded; see `docs/install.md`. Without it the command exits 3 and says so. `init`, `status`, `gate` and `report` work without it.
+The binary is required. If none is found, the command downloads and installs the matching `diligent-rs` once (see `docs/install.md`; `DILIGENT_AUTO_INSTALL=0` turns this off). When it cannot, the command exits 3 and says so. `init`, `status`, `gate` and `report` work without it.
 
 ## Storybook component mode
 
@@ -14,7 +14,7 @@ The binary is required and is never downloaded; see `docs/install.md`. Without i
 
 ## Offline replay
 
-`diligent audit --replay <replay.json>` audits recorded captures with the real binary and needs no Chrome and no network. The file is `{ "origin": "https://example.gov/", "pages": [{ "url": "https://example.gov/", "captures": "fixtures/a11y/captures/<case_id>" }] }`. Every url must be on the origin and appear once. A capture directory may appear once, and the url must have the same path and query as the page recorded in that capture's `manifest.jsonl` (its first line's `final_url`); scheme and host may differ, so a capture recorded on a local server can be replayed under the real origin. Result and instance ids come from the recorded `final_url`, so a mismatch is refused with exit 2 before anything is written, naming both urls. A relative `captures` path is tried against the replay file's directory, then the package root, then the current directory.
+`diligent audit --replay <replay.json>` audits recorded captures with the real binary and needs no Chrome and, once the engine is installed, no network. If no engine is installed, the first run downloads it like any other audit; run `diligent engine install` beforehand to replay offline. The file is `{ "origin": "https://example.gov/", "pages": [{ "url": "https://example.gov/", "captures": "fixtures/a11y/captures/<case_id>" }] }`. Every url must be on the origin and appear once. A capture directory may appear once, and the url must have the same path and query as the page recorded in that capture's `manifest.jsonl` (its first line's `final_url`); scheme and host may differ, so a capture recorded on a local server can be replayed under the real origin. Result and instance ids come from the recorded `final_url`, so a mismatch is refused with exit 2 before anything is written, naming both urls. A relative `captures` path is tried against the replay file's directory, then the package root, then the current directory.
 
 - **Inventory** is not run. `INVENTORY.json` and `SAMPLE.json` are written from the list: every page is structured with reason `replay`, the random sample is empty, the sample is marked partial, and the discovery limit reads "replay: no discovery performed".
 - **Collect** is skipped. Each capture directory is used as it is, and `diligent-rs assess` loads it (a directory without a `manifest.jsonl` fails the collect stage by name, exit 3). Payload files are copied into `captures/` by the merger exactly as in a live audit.
@@ -75,6 +75,8 @@ Every `needs_review` result becomes one blocking, open item in `REVIEW-QUEUE.jso
 ## Run record
 
 `RUN.json` records `execution_status` (`running`, then `completed` or `failed`), the engine as `native-rust` executed by `mixed` with `binary_version`, `tool_versions["diligent-rs"]`, the budgets, the collected URLs as snapshot refs, and per-page and per-stage outcomes with warnings under `extensions.audit`.
+
+After `assess`, a self-check reads the findings for contradictions in Diligent's own output, such as one check saying both `pass` and `fail` for one element in one context. When it finds any, the run warnings carry one entry per page with the count and the first three messages. These warnings report a possible defect in Diligent, not anything about the site, and they change no result, gate or exit code. `diligent-rs assess` prints them on stderr with a `self-check:` prefix and returns them in `self_check_warnings` with `--json`.
 
 ## Exit codes
 

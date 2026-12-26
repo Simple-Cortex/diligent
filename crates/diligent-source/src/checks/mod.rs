@@ -50,6 +50,15 @@ pub struct Check {
     pub run: for<'a> fn(&mut Emitter<'a>),
 }
 
+/// Checks whose `fail` can lock people out: reports list those failures first. It changes no
+/// state, severity, gate or exit code.
+pub static ESCALATION_CHECKS: &[&str] = &[
+    "SRC-CONTROL-NAME",
+    "SRC-BUTTON-NAME",
+    "SRC-LINK-NAME",
+    "SRC-IMG-ALT-PRESENT",
+];
+
 /// Every check, in the order they appear in the work order table.
 pub fn all() -> Vec<Check> {
     vec![

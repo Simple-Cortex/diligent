@@ -257,6 +257,9 @@ pub fn rows(
                 if let Some(src) = &source_ref {
                     assess["source_ref"] = json!(src);
                 }
+                if checks::is_escalation(f.check_id, f.state) {
+                    assess["escalation"] = json!(true);
+                }
                 ext.insert(EXTENSION_KEY.to_string(), assess);
                 if let Some(c) = &f.corroboration {
                     ext.insert(corroborate::EXTENSION_KEY.to_string(), c.clone());

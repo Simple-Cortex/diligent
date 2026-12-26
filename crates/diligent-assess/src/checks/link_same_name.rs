@@ -16,7 +16,7 @@ use serde_json::json;
 
 use super::{clip, finding, Ctx};
 use crate::capture_view::normalize_space;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -25,7 +25,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.4"],
     summary: "Links with the same accessible name lead to the same place",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "No two links share an accessible name.",
 };
 

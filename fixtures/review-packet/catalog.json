@@ -10,6 +10,7 @@
         "aaa111"
       ],
       "summary": "one",
+      "basis": "normative",
       "never_fails": false
     },
     {
@@ -21,6 +22,7 @@
       ],
       "act_ids": [],
       "summary": "two",
+      "basis": "heuristic",
       "never_fails": true
     }
   ],

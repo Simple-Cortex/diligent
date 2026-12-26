@@ -20,7 +20,7 @@ use serde_json::json;
 
 use super::{finding, not_tested, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -29,7 +29,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.11"],
     summary: "A focused element is not entirely hidden behind fixed or sticky content",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason:
         "The page has no visible fixed or sticky element, or the capture has no focus_order file.",
 };

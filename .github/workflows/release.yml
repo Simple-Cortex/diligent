@@ -1,7 +1,7 @@
 name: Release
 
 # Builds the native companion binary for each supported target when a version
-# tag is pushed, and attaches the archives plus SHA256SUMS to a DRAFT GitHub
+# tag is pushed, and attaches the archives, SHA256SUMS and its Ed25519 signature SHA256SUMS.sig to a DRAFT GitHub
 # Release in this repository. A person reviews and publishes the draft.
 # Nothing here publishes to npm.
 
@@ -68,7 +68,10 @@ jobs:
           cp LICENSE "dist/$name/LICENSE"
           cp crates/diligent-runtime/vendor/axe-core/NOTICE.md "dist/$name/licenses/axe-core/NOTICE.md"
           cp crates/diligent-runtime/vendor/axe-core/LICENSE "dist/$name/licenses/axe-core/LICENSE"
-          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          # The installer's tar parser accepts only plain ustar. bsdtar on macOS otherwise adds pax
+          # headers for extended attributes, so keep xattrs and AppleDouble files out of every archive.
+          export COPYFILE_DISABLE=1
+          tar --no-xattrs --format=ustar -C dist -czf "dist/$name.tar.gz" "$name"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -80,12 +83,24 @@ jobs:
     name: checksums and draft release
     needs: build
     runs-on: ubuntu-22.04
+    # The signing key is an environment secret. The `release` environment requires a maintainer's
+    # approval, so a tag push alone never uses the key.
+    environment: release
     steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - uses: actions/download-artifact@v4
         with:
           pattern: archive-*
           path: dist
           merge-multiple: true
+
+      - name: Check every archive with the installer's tar parser
+        run: node .github/scripts/release-sign.mjs check-archives dist
 
       - name: SHA256SUMS
         shell: bash
@@ -95,13 +110,18 @@ jobs:
           sha256sum *.tar.gz > SHA256SUMS
           cat SHA256SUMS
 
+      - name: Sign SHA256SUMS
+        env:
+          DILIGENT_RELEASE_SIGNING_KEY: ${{ secrets.DILIGENT_RELEASE_SIGNING_KEY }}
+        run: node .github/scripts/release-sign.mjs sign dist
+
       - name: Create draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig \
             --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "$GITHUB_REF_NAME" \
-            --notes "Native companion binary. Verify the download against SHA256SUMS before use; see docs/install.md."
+            --notes "Native companion binary. SHA256SUMS is signed (SHA256SUMS.sig). Verify the download before use; see docs/install.md."

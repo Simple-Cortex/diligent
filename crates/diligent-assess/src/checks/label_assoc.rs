@@ -16,7 +16,7 @@ use std::collections::HashSet;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -25,7 +25,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.3.1", "A11Y-3.3.2", "A11Y-4.1.2"],
     summary: "Every form control in the accessibility tree has an accessible name",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The accessibility tree has no form control roles.",
 };
 

@@ -13,7 +13,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -22,6 +22,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.2.1"],
     summary: "Meta refresh has no delay, or a delay over 20 hours",
     absent_reason: "No meta http-equiv=refresh element with a valid time.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "meta refresh delay is 0 or greater than 72000 seconds";

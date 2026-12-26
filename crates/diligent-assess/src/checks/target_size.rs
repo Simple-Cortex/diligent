@@ -23,7 +23,7 @@ use serde_json::json;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 use diligent_capture::BoundingBox;
 
 /// Check description.
@@ -33,7 +33,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.5.8"],
     summary: "Pointer targets are at least 24 by 24 CSS px, or have enough space around them",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No interactive element with a layout box in the baseline capture.",
 };
 

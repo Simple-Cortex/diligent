@@ -19,7 +19,7 @@ use serde_json::json;
 
 use super::{clip, finding, Ctx};
 use crate::label::{label_in_name, LabelMatch};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -28,7 +28,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.5.3"],
     summary: "The visible label of a control is part of its accessible name",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No interactive element with visible text in the baseline capture.",
 };
 

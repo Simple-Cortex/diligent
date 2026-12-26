@@ -1,8 +1,8 @@
 # Supported checks
 
-**The installable Diligent 0.3.0 package ships zero automated website checks; with the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks the matrix below marks automated or assisted.** 45 rules below were reviewed against their primary sources on 2026-10-20 and are at the `draft` lifecycle; every other rule is at `research`, and none is published. A rule listed here is a cataloged obligation with, where marked, an executable check whose results are advisory until the rule is reviewed and published. The summary counts of 17 (a11y-wcag20-aa), 6 (a11y-wcag21-aa), 4 (a11y-wcag22-aa), 20 (federal-public-web), 5 (infrastructure), and 52 (total) are rules with at least one automated or assisted Source, Browser or Network cell. They need the companion binary, which runs on macOS and Linux, and the Browser cells need Chrome or Chromium. Without the binary, every cell reads as unsupported and the assessment stays incomplete.
+**The installable Diligent 0.3.1 package ships zero automated website checks; with the `diligent-rs` companion binary (downloaded on first use), `diligent audit` runs the Source, Browser and Network checks the matrix below marks automated or assisted.** 45 rules below were reviewed against their primary sources on 2026-10-20 and are at the `draft` lifecycle; every other rule is at `research`, and none is published. A rule listed here is a cataloged obligation with, where marked, an executable check whose results are advisory until the rule is reviewed and published. The summary counts of 17 (a11y-wcag20-aa), 6 (a11y-wcag21-aa), 4 (a11y-wcag22-aa), 20 (federal-public-web), 5 (infrastructure), and 52 (total) are rules with at least one automated or assisted Source, Browser or Network cell. They need the companion binary, which runs on macOS and Linux, and the Browser cells need Chrome or Chromium. Without the binary, every cell reads as unsupported and the assessment stays incomplete.
 
-What the 0.3.0 package ships: the router, the artifact chain and schemas, the authority registry, the rule-pack format and seven research packs, and a deterministic gate that computes an overall status from results an agent, a person or the companion binary supplies. The companion binary adds 33 browser checks over captured pages (22 accessibility checks and 11 federal public web checks), source checks over static HTML, network checks on an origin, inventory and sampling, an evidence store, and optional axe-core corroboration that can only move a result to `needs_review`. The gate can only report `fail` when results show a confirmed failure of an applicable mandatory obligation. It cannot report a pass for anything that was not observed and recorded. A sampled audit covers the sample only and never supports a whole-site claim.
+What the 0.3.1 package ships: the router, the artifact chain and schemas, the authority registry, the rule-pack format and seven research packs, and a deterministic gate that computes an overall status from results an agent, a person or the companion binary supplies. The companion binary adds 33 browser checks over captured pages (22 accessibility checks and 11 federal public web checks), source checks over static HTML, network checks on an origin, inventory and sampling, an evidence store, and optional axe-core corroboration that can only move a result to `needs_review`. The gate can only report `fail` when results show a confirmed failure of an applicable mandatory obligation. It cannot report a pass for anything that was not observed and recorded. A sampled audit covers the sample only and never supports a whole-site claim.
 
 ## Channel support values
 
@@ -12,9 +12,9 @@ What the 0.3.0 package ships: the router, the artifact chain and schemas, the au
 | `assisted` | A check in the `diligent-rs` companion produces a lead that a person or model must confirm. The Node package alone has none |
 | `human` | The rule routes the question to a qualified person through the review queue |
 | `documentary` | The rule routes the question to organizational evidence the owner supplies |
-| `unsupported` | No supported path in 0.3.0. A required unsupported check keeps the assessment incomplete |
+| `unsupported` | No supported path in 0.3.1. A required unsupported check keeps the assessment incomplete |
 
-Channels are source, browser, network, model, human, and documentary. A cell shows `unsupported` for a channel the audit specification proposes but 0.3.0 does not implement. A Source, Browser or Network cell marked `automated` or `assisted` is implemented only by the `diligent-rs` companion binary.
+Channels are source, browser, network, model, human, and documentary. A cell shows `unsupported` for a channel the audit specification proposes but 0.3.1 does not implement. A Source, Browser or Network cell marked `automated` or `assisted` is implemented only by the `diligent-rs` companion binary.
 
 ## Summary
 
@@ -196,6 +196,30 @@ Every rule in every pack, with its support in each channel.
 | ux-service | UX-016 | Do charts/tables support correct interpretation? Check definitions, units, uncertainty... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
 | ux-service | UX-017 | Are people informed about consequences and choices? Check consent, fees, destructive... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
 | ux-service | UX-018 | Is the complete outcome achievable across channels/vendors? Follow handoffs and return... | unsupported | unsupported | unsupported | unsupported | human | unsupported |
+
+## Check basis
+
+Each browser and source check carries a basis in its `CheckInfo`, printed as `basis` by `diligent-rs checks list --json`. It says what the check's evidence can decide.
+
+- `normative`: decides a binding criterion and may record `fail`. Read a `fail` as a defect to fix or dispute with evidence.
+- `heuristic`: informs a binding criterion but cannot decide it, so it records only `pass`, `needs_review` or `not_tested`. Read a `needs_review` as a lead for a person to confirm, not a verdict.
+- `advisory`: informs no rule and never records `fail`. It appears in no pack.
+
+A test enforces each claim: a check that is not `normative` never records `fail` over every recorded capture and every HTML source fixture, every `normative` check records `fail` on at least one fixture, and every other source check records `needs_review` on at least one HTML source fixture.
+
+Browser checks that are `heuristic`: `BRW-DRAG-ALTERNATIVE`, `BRW-FED-BANNER`, `BRW-FED-CONTACT`, `BRW-FED-IDENTIFIER`, `BRW-FED-LANGUAGE-ACCESS`, `BRW-FED-META-DESCRIPTION-CRITERIA`, `BRW-FED-MOBILE-VIEWPORT`, `BRW-FED-TITLE-CRITERIA`, `BRW-FOCUS-CYCLE`, `BRW-FOCUS-OBSCURED`, `BRW-LINK-SAME-NAME`, `BRW-LIVE-REGION`.
+
+Browser checks that are `advisory`: `BRW-REDUCED-MOTION`.
+
+Source checks that are `heuristic`: `SRC-ACCESSIBLE-AUTH`, `SRC-AUTOCOMPLETE-REQUIRED`, `SRC-BANNER-PRESENT`, `SRC-HEADING-ORDER`, `SRC-IDENTIFIER-LINKS`, `SRC-META-DESCRIPTION`.
+
+Every other browser and source check is `normative`. The catalog still prints `never_fails` on browser entries for 0.3.x compatibility; it is deprecated and equals "basis is not `normative`".
+
+## Escalation
+
+`checks list --json` also prints `escalation` on every check. A `fail` from a check marked `true` carries `"escalation": true` in its result row, and `REPORT.md` lists it first. It changes the order only, not the state, severity, gate or exit code.
+
+Marked: `BRW-AX-NAME-REQUIRED`, `BRW-FOCUS-VISIBLE`, `BRW-REFLOW-320`, `BRW-TEXT-SPACING-STYLE`, `BRW-TEXT-CONTRAST`, `BRW-NON-TEXT-CONTRAST`, `SRC-CONTROL-NAME`, `SRC-BUTTON-NAME`, `SRC-LINK-NAME`, `SRC-IMG-ALT-PRESENT`.
 
 ## Baseline coverage
 

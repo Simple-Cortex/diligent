@@ -1,4 +1,4 @@
-/** Engine selection. Never downloads anything; only probes a binary already on PATH. */
+/** Engine selection. Only probes; the download lives in engine-install.mjs and runs from ensureEngine. */
 import { probeBinary } from './orchestrate/engine.mjs';
 
 /** The commands the native binary runs when it is present. Node stays the fallback and the shadow reference. */

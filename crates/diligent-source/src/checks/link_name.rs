@@ -16,7 +16,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -25,6 +25,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.4", "A11Y-4.1.2"],
     summary: "Link has a non-empty accessible name that is not generic text",
     absent_reason: "No visible a[href] or role=link element.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "link has a specific, non-empty accessible name";

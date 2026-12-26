@@ -2,6 +2,8 @@
 # in the public clone, replacing the private ci.yml. See docs/public-release-procedure.md.
 # It runs Node checks first, then builds the binary. It does not run `cargo test`
 # (recorded captures do not ship) and does not run the end-to-end smoke.
+# Every job is gated to the public repository: in the private repository this file
+# also triggers (it is named CI too), and the private ci.yml already covers it.
 name: CI
 
 on:
@@ -13,6 +15,7 @@ on:
 jobs:
   check:
     name: check (node 22, rust stable)
+    if: github.repository == 'Simple-Cortex/diligent'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -55,6 +58,7 @@ jobs:
 
   shadow-rules:
     name: shadow rules (Node vs Rust validate)
+    if: github.repository == 'Simple-Cortex/diligent'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -79,6 +83,7 @@ jobs:
 
   shadow-gate:
     name: shadow gate (Node vs Rust gate)
+    if: github.repository == 'Simple-Cortex/diligent'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

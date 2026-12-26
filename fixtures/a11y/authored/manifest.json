@@ -1335,6 +1335,27 @@
       "check_id": "BRW-LIVE-REGION",
       "expected": "pass",
       "note": "role=status with polite politeness level; non-urgent message is acceptable."
+    },
+    {
+      "case_id": "brw-ax-name-required--image-button-labelled-pass",
+      "path": "BRW-AX-NAME-REQUIRED/image-button-labelled-pass.html",
+      "check_id": "BRW-AX-NAME-REQUIRED",
+      "expected": "pass",
+      "note": "Image buttons named only by an associated label, by for and by wrapping."
+    },
+    {
+      "case_id": "brw-ax-name-required--image-button-label-img-alt-pass",
+      "path": "BRW-AX-NAME-REQUIRED/image-button-label-img-alt-pass.html",
+      "check_id": "BRW-AX-NAME-REQUIRED",
+      "expected": "pass",
+      "note": "The label holds only an image with alt text."
+    },
+    {
+      "case_id": "brw-ax-name-required--image-button-unnamed-fail",
+      "path": "BRW-AX-NAME-REQUIRED/image-button-unnamed-fail.html",
+      "check_id": "BRW-AX-NAME-REQUIRED",
+      "expected": "fail",
+      "note": "Only the browser's default name, which is not authored."
     }
   ]
 }

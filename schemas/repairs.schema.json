@@ -60,6 +60,17 @@
               "null"
             ]
           },
+          "fix_tier": {
+            "type": "string",
+            "enum": [
+              "delete",
+              "platform",
+              "reuse",
+              "correct",
+              "add"
+            ],
+            "description": "Cheapest-fix ladder, cheapest first: delete, platform, reuse, correct, add. Optional. Orders repairs that already meet the obligation; see references/remediation.md section 2."
+          },
           "reasoning": {
             "type": "string",
             "minLength": 1

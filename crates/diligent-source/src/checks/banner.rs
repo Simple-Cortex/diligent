@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -23,6 +23,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["FED-32"],
     summary: "Records presence of the USWDS government banner or an equivalent statement",
     absent_reason: "The document has no html element.",
+    basis: CheckBasis::Heuristic,
 };
 
 const EXPECTED: &str =

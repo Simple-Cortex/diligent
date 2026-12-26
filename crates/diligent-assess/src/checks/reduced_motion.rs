@@ -16,7 +16,7 @@ use std::collections::HashMap;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Media mode name of the reduced-motion capture.
 pub const REDUCED_MOTION: &str = "reduced-motion";
@@ -28,7 +28,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &[],
     summary: "Animations and transitions are disabled under prefers-reduced-motion",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Advisory,
     absent_reason: "No reduced-motion capture is available for comparison.",
 };
 

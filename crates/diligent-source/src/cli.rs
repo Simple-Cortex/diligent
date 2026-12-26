@@ -7,6 +7,8 @@ use std::process::ExitCode;
 
 use serde_json::json;
 
+use crate::checks;
+use crate::model::State;
 use crate::scan::{scan_path, write_jsonl, ScanOptions, ScanReport};
 
 const USAGE: &str = "usage: source scan <path> [--out <dir>] [--run-id <id>] [--json]\n\n\
@@ -84,6 +86,14 @@ fn summary(report: &ScanReport, out: Option<&PathBuf>) -> serde_json::Value {
         "skipped": report.skipped.iter().map(|s| json!({"path": s.path, "reason": s.reason})).collect::<Vec<_>>(),
         "checks_run": report.checks_run,
         "counts": counts,
+        "escalation_count": report
+            .findings
+            .iter()
+            .filter(|f| {
+                f.result.status == State::Fail
+                    && checks::ESCALATION_CHECKS.contains(&f.result.check_id.as_str())
+            })
+            .count(),
         "not_tested": report.not_tested.iter().map(|(c, p)| json!({"check_id": c, "path": p})).collect::<Vec<_>>(),
         "out": out.map(|p| p.display().to_string()),
     })
@@ -151,4 +161,27 @@ pub fn cli(args: &[String]) -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn escalation_count_counts_only_fail_results() {
+        let path =
+            std::env::temp_dir().join(format!("diligent-escalation-{}.html", std::process::id()));
+        // The image fails a listed check; the button passes one.
+        let html = r#"<!DOCTYPE html><html lang="en"><head><title>t</title></head>
+<body><img src="a.png"><button type="button">Save</button></body></html>"#;
+        fs::write(&path, html).unwrap();
+        let report = scan_path(&path, &ScanOptions::default()).unwrap();
+        fs::remove_file(&path).unwrap();
+        let listed_passes = report.findings.iter().any(|f| {
+            f.result.status == State::Pass
+                && checks::ESCALATION_CHECKS.contains(&f.result.check_id.as_str())
+        });
+        assert!(listed_passes, "a listed check must also pass here");
+        assert_eq!(summary(&report, None)["escalation_count"], 1);
+    }
 }

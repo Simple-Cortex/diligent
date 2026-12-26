@@ -10,7 +10,7 @@ Diligent is not a government service, does not issue certifications, and is not 
 scope and authority -> applicability -> evidence -> results -> findings -> repair plan -> independent verification
 ```
 
-**Version 0.3.0 is an engine preview. The Node package by itself runs zero automated website checks.** It defines the workflow, the artifact formats, the authority registry, the rule packs, and a deterministic gate. With the separately installed `diligent-rs` companion binary, `diligent audit` runs the Source, Browser and Network checks that [`docs/supported-checks.md`](docs/supported-checks.md) marks automated or assisted. Read [What 0.3.0 does and does not do](#what-021-does-and-does-not-do) before you rely on it.
+**Version 0.3.1 is an engine preview. The Node package by itself runs zero automated website checks.** It defines the workflow, the artifact formats, the authority registry, the rule packs, and a deterministic gate. With the `diligent-rs` companion binary (downloaded on first use), `diligent audit` runs the Source, Browser and Network checks that [`docs/supported-checks.md`](docs/supported-checks.md) marks automated or assisted. Read [What 0.3.1 does and does not do](#what-031-does-and-does-not-do) before you rely on it.
 
 ---
 
@@ -95,7 +95,7 @@ docs/                        supported checks, known limitations, changelog poli
 
 **The gate.** `diligent gate` recomputes the assessment from the recorded artifacts. Exit 0 means pass for the declared scope, 1 a confirmed mandatory failure, 2 incomplete, and 3 an invalid configuration. It never reads prose and never guesses.
 
-## What 0.3.0 does and does not do
+## What 0.3.1 does and does not do
 
 It does:
 
@@ -104,13 +104,13 @@ It does:
 - Compute a deterministic overall status from recorded results, and render a report.
 - Initialize an audit directory, show its status, and validate its own rule data.
 - Guide an agent through discovery, scoping, evidence handling, review routing, and repair planning with bounded, review-only model tasks.
-- With the separately installed `diligent-rs` companion binary, run `diligent audit` against a live site: inventory and sampling, browser capture, accessibility and federal web checks, network checks, the gate and the report. [`docs/supported-checks.md`](docs/supported-checks.md) says which rules have an automated or assisted check.
+- With the `diligent-rs` companion binary (downloaded on first use), run `diligent audit` against a live site: inventory and sampling, browser capture, accessibility and federal web checks, network checks, the gate and the report. [`docs/supported-checks.md`](docs/supported-checks.md) says which rules have an automated or assisted check.
 - Write advisory craft and clarity signals that a person weighs. They never change a result or the gate.
 
 It does not:
 
 - Run any automated check of a website from the Node package alone. Without the companion binary there are zero.
-- Certify, declare compliance, or issue a pass for a site. A clean result in 0.3.0 can only mean that the supplied results show no failure for the declared scope and nothing required was left untested.
+- Certify, declare compliance, or issue a pass for a site. A clean result in 0.3.1 can only mean that the supplied results show no failure for the declared scope and nothing required was left untested.
 - Support a whole-site claim from a sampled audit. A sample covers the pages it covers and nothing else.
 - Verify that any rule matches its source text. 45 engine-informed rules were reviewed against primary sources on 2026-10-20 and sit at `draft`; every other rule stays at `research`: cataloged for review, not reviewed.
 - Include state, local, tribal, territorial, sector, or agency overlay packs.
@@ -162,7 +162,14 @@ Or copy `SKILL.md`, `references/`, `authorities/`, `rules/`, `profiles/`, `promp
 
 ## Install the engine
 
-The automated checks live in a companion binary, `diligent-rs`, that the skill never downloads. Download the archive for your platform from the release assets of [Simple-Cortex/diligent](https://github.com/Simple-Cortex/diligent/releases), verify it against `SHA256SUMS`, and put it on your `PATH` or point `DILIGENT_RS_BIN` at it. When it is present, `diligent gate` and `diligent rules validate` run through it, with the Node scripts as the fallback; set `DILIGENT_ENGINE=node` to force Node. The release builds macOS (Apple silicon and Intel) and Linux x86-64. There is no Windows build. Browser checks need Chrome or Chromium. [`docs/install.md`](docs/install.md) has the steps, or you can build from the source in this repository with `cargo build --release -p diligent-cli --locked`.
+The automated checks live in a companion binary, `diligent-rs`. You do not need to install it by hand. The first command that needs it (`diligent audit`, `diligent gate`, `diligent rules validate`) downloads the `diligent-rs` that matches this package's version from the public [Simple-Cortex/diligent](https://github.com/Simple-Cortex/diligent/releases) Release over HTTPS, checks the archive against the release's `SHA256SUMS`, and installs it for your user under `${XDG_DATA_HOME:-$HOME/.local/share}/diligent/engine/<version>/`. It prints one line before it starts and one when it is done, and it needs no sudo. `--help`, `--version` and `init` never download.
+
+- `diligent engine status` shows which binary resolves, from where, its version and protocol, and whether Chrome is found. `diligent engine install [--force]` runs the same install on demand.
+- Set `DILIGENT_AUTO_INSTALL=0` to turn the download off (`DILIGENT_ENGINE=node` also does). Without an engine every command says "0 automated checks will run", and `REPORT.md` opens with that warning.
+- A binary is looked up in this order: `DILIGENT_RS_BIN`, then `diligent-rs` on `PATH`, then the managed install. A set `DILIGENT_RS_BIN` is never replaced by a download.
+- Manual install: download the archive for your platform from the release assets, verify it against `SHA256SUMS`, and put it on your `PATH` or point `DILIGENT_RS_BIN` at it. [`docs/install.md`](docs/install.md) has the steps. To build from source, run `cargo build --release -p diligent-cli --locked`.
+- When the engine is present, `diligent gate` and `diligent rules validate` run through it, with the Node scripts as the fallback; set `DILIGENT_ENGINE=node` to force Node. `diligent audit` has no Node path, so it exits 3 in that mode.
+- Supported platforms: macOS (Apple silicon and Intel) and Linux x86-64. There is no Windows or Linux arm64 build, so those platforms install from source. Browser checks need Chrome or Chromium.
 
 ## Quick start
 
@@ -203,7 +210,7 @@ Then ask your agent to continue with the phases that still need a person. The ga
 Add one step to a workflow to audit a URL, upload a SARIF file to code scanning, and fail the job only on the condition you choose:
 
 ```yaml
-- uses: Simple-Cortex/diligent@v0.3.0
+- uses: Simple-Cortex/diligent@v0.3.1
   with:
     url: https://www.example.gov/
     facts-file: .diligent-facts.json

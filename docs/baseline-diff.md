@@ -17,7 +17,7 @@ The baseline file records:
 {
   "schema_version": "1.0",
   "created_from_run": "run-2026-10-18-abcdef",
-  "engine_version": "0.3.0",
+  "engine_version": "0.3.1",
   "fingerprints": [
     {
       "source": "result",

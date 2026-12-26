@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use diligent_assess::checks;
+use diligent_assess::model::CheckBasis;
 use serde_json::Value;
 
 /// What the pack says about one rule.
@@ -121,10 +122,15 @@ fn informed_rules_list_their_checks_and_a_browser_channel() {
     let rules = pack_rules();
     let mut problems: Vec<String> = Vec::new();
     for info in checks::all() {
-        // A check that can fail must map to a rule. An advisory check (never_fails)
-        // may inform none; it then appears in no pack.
+        // `informs` is empty if and only if the basis is Advisory; an advisory check
+        // appears in no pack.
+        assert_eq!(
+            info.informs.is_empty(),
+            info.basis == CheckBasis::Advisory,
+            "{}: informs is empty iff the basis is advisory",
+            info.id
+        );
         if info.informs.is_empty() {
-            assert!(info.never_fails, "{} informs no rule but can fail", info.id);
             continue;
         }
         for rule_id in info.informs {

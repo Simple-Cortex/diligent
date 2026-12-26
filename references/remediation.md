@@ -1,6 +1,6 @@
 # Design-aware remediation
 
-Every repair is proposed against a failed requirement, an affected task, and the protected constraints of an existing service. Diligent 0.3.0 plans and records repairs. It does not verify them automatically, and applying code changes is a separate requested operation.
+Every repair is proposed against a failed requirement, an affected task, and the protected constraints of an existing service. Diligent 0.3.1 plans and records repairs. It does not verify them automatically, and applying code changes is a separate requested operation.
 
 ## 1. Repair standard
 
@@ -23,7 +23,7 @@ Offer alternatives when tradeoffs are real. Do not redesign a whole page for a l
 
 ## 2. Repair proposal contract
 
-A repair in `REPAIRS.json` includes: finding ids, task ids, authority constraints, impacted source, component, and token locations, the minimal change, a structural alternative where useful, reasoning, expected effects, risks, required owner decisions, acceptance tests, and evidence to collect. If the location cannot be mapped to source, give a runtime target and a behavior specification instead of inventing a filename.
+A repair in `REPAIRS.json` includes: finding ids, task ids, authority constraints, impacted source, component, and token locations, the minimal change, its `fix_tier` (see the cheaper-fix ladder in section 2), a structural alternative where useful, reasoning, expected effects, risks, required owner decisions, acceptance tests, and evidence to collect. If the location cannot be mapped to source, give a runtime target and a behavior specification instead of inventing a filename.
 
 Rank options in this order:
 
@@ -34,6 +34,18 @@ Rank options in this order:
 5. Reduce implementation and maintenance cost.
 
 Prefer the smallest effective change when evidence does not justify a redesign. This ranking never lets aesthetics or convenience offset a legal failure.
+
+**Cheaper-fix ladder.** Among repairs that already meet items 1 to 4, set `fix_tier` on each repair in `REPAIRS.json`. Tiers run cheapest first:
+
+| Tier | Meaning | Examples |
+| --- | --- | --- |
+| `delete` | Remove the thing that causes the problem. | Drop an unneeded form field, remove an autoplaying carousel, delete a decorative image that is announced. |
+| `platform` | Replace custom behavior with a native HTML or platform feature. | Native `<button>` for a clickable `<div>`, `<label for>`, an `autocomplete` token, `prefers-reduced-motion`. |
+| `reuse` | Use a shared component or service that already does it right. | USWDS component, the agency's shared sign-in, an existing accessible date picker. |
+| `correct` | Fix attributes or content of the existing element. | Write alt text, fix an `aria-*` value, raise contrast, fix heading levels. |
+| `add` | Build something new. | Captions, a keyboard alternative to dragging, a new component or workflow. |
+
+Pick the cheapest tier whose repair fully meets the obligation. When two tiers both apply, use the earlier (cheaper) one in the table. The ladder never outranks the ranking above: obligations, security and privacy, task completion, and approved identity still come first. A `delete` that touches a protected constraint (below) still needs the owner's decision; until then, prefer the next tier that leaves the constraint intact. It only orders options that already meet them. The report lists repairs in this order.
 
 **Protected constraints.** Approved text, field meanings, eligibility logic, transaction amounts, consent choices, retention behavior, and assurance levels need the corresponding owner's decision. Preserve that decision as evidence. The audit prepares the review request; it does not send messages to those owners.
 

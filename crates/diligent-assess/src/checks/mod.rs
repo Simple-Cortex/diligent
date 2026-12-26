@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use crate::capture_view::{CaptureView, BASELINE};
 use crate::contrast::Srgb;
 use crate::inventory::InventoryState;
-use crate::model::{CheckInfo, EvidenceKey, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, EvidenceKey, Finding, State};
 
 pub mod aria_attr_valid;
 pub mod aria_hidden_focusable;
@@ -257,9 +257,25 @@ pub fn all() -> &'static [CheckInfo] {
     &ALL
 }
 
-/// True when the check can never produce `fail`, from [`CheckInfo::never_fails`].
-pub fn never_fails(check_id: &str) -> bool {
-    ALL.iter().any(|i| i.id == check_id && i.never_fails)
+/// Checks whose `fail` can lock people out: reports list those failures first. It changes no
+/// state, severity, gate or exit code.
+pub static ESCALATION_CHECKS: &[&str] = &[
+    "BRW-AX-NAME-REQUIRED",
+    "BRW-FOCUS-VISIBLE",
+    "BRW-REFLOW-320",
+    "BRW-TEXT-SPACING-STYLE",
+    "BRW-TEXT-CONTRAST",
+    "BRW-NON-TEXT-CONTRAST",
+];
+
+/// True when a result of `check_id` in `state` is an escalation: a `fail` from a listed check.
+pub fn is_escalation(check_id: &str, state: State) -> bool {
+    state == State::Fail && ESCALATION_CHECKS.contains(&check_id)
+}
+
+/// The basis of a check, or `None` for an unknown id.
+pub fn basis(check_id: &str) -> Option<CheckBasis> {
+    ALL.iter().find(|i| i.id == check_id).map(|i| i.basis)
 }
 
 /// Reason recorded on a document-level check in component mode.

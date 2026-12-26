@@ -2,7 +2,8 @@
 //!
 //! Decides, for headings, menu items (all three roles), `input type="image"`
 //! and `object` elements that the accessibility tree keeps, whether the
-//! accessible name is non-empty:
+//! accessible name is non-empty. An image button's browser default ("Submit") does not count; its
+//! name counts when an attribute authored it or the browser took it from another element:
 //!
 //! * `fail` when the name is empty or only whitespace;
 //! * `pass` otherwise.
@@ -13,7 +14,7 @@
 use serde_json::json;
 
 use super::{clip, finding, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -22,7 +23,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.2", "A11Y-1.1.1"],
     summary: "Headings, menu items, image buttons and embedded objects have an accessible name",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason:
         "No heading, menu item, image button or object element in the accessibility tree.",
 };
@@ -75,7 +76,9 @@ pub fn run(ctx: &Ctx<'_>) -> Vec<Finding> {
             && !(authored("alt")
                 || authored("aria-label")
                 || labelledby_resolves
-                || authored("title"));
+                || authored("title")
+                // The browser took the name from another element, such as a `<label>`.
+                || node.name_source.as_deref() == Some("relatedElement"));
         let name = if default_named {
             ""
         } else {

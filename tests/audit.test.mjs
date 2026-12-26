@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { loadArtifact } from '../scripts/lib/artifacts.mjs';
+import { clipText, loadArtifact } from '../scripts/lib/artifacts.mjs';
 import { ROOT, run, withTemp } from './helpers.mjs';
 
 const FAKE = join(ROOT, 'tests', 'support', 'fake-engine', 'diligent-rs');
@@ -304,6 +305,55 @@ async function replayAudit(tmp, replay, { args = [], rawReplay = null, env = {} 
   try { summary = JSON.parse(result.stdout); } catch { /* usage errors print no JSON */ }
   return { ...result, summary, file, log, dir: join(tmp, '.diligent', 'demo') };
 }
+
+test('an assess self-check warning reaches RUN.json and leaves the exit code unchanged', async () => {
+  await withTemp(async tmp => {
+    const home = await fakeCapture(tmp, 'home', 'https://example.gov/');
+    const replay = { origin: 'https://example.gov/', pages: [{ url: 'https://example.gov/', captures: home }] };
+    const clean = await replayAudit(tmp, replay);
+    const config = join(tmp, 'fake-config.json');
+    await writeFile(config, JSON.stringify({ selfCheck: ['first\u001b[31m', 'second', 'third', 'fourth'] }));
+    const other = join(tmp, 'second');
+    await mkdir(other);
+    const warned = await replayAudit(other, replay, { env: { FAKE_ENGINE_CONFIG: config } });
+    assert.equal(warned.code, clean.code, `${warned.stdout}\n${warned.stderr}`);
+    const record = (await loadArtifact(join(warned.dir, 'runs', warned.summary.run_id), 'RUN.json')).data;
+    const found = record.extensions.audit.warnings.filter(w => w.includes('self-check'));
+    assert.deepEqual(found, ["assess: https://example.gov/ self-check: 4 warnings about Diligent's own output; first [31m; second; third"]);
+    const before = (await loadArtifact(join(clean.dir, 'runs', clean.summary.run_id), 'RUN.json')).data;
+    assert.ok(!before.extensions.audit.warnings.some(w => w.includes('self-check')));
+  });
+});
+
+const BINARY = join(ROOT, 'target', 'debug', 'diligent-rs');
+const LONE_SURROGATE = /\p{Surrogate}/u;
+
+test('a self-check warning cut at an emoji leaves no lone surrogate, and the Rust gate still advances RUN.json', async t => {
+  await withTemp(async tmp => {
+    const home = await fakeCapture(tmp, 'home', 'https://example.gov/');
+    const config = join(tmp, 'fake-config.json');
+    // UTF-16 unit 300 falls inside the emoji's surrogate pair; the bidi controls must not survive.
+    await writeFile(config, JSON.stringify({ selfCheck: [`\u061c\u200e\u200f\u202a\u202e\u2066\u2069${'a'.repeat(292)}${'\u{1F600}'.repeat(20)}`] }));
+    const result = await replayAudit(tmp, { origin: 'https://example.gov/', pages: [{ url: 'https://example.gov/', captures: home }] }, { env: { FAKE_ENGINE_CONFIG: config } });
+    const path = join(result.dir, 'runs', result.summary.run_id, 'RUN.json');
+    const record = JSON.parse(await readFile(path, 'utf8'));
+    const found = record.extensions.audit.warnings.find(w => w.includes('self-check'));
+    assert.ok(found.endsWith(`${'a'.repeat(292)}\u{1F600}`), found);
+    assert.doesNotMatch(found, /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/);
+    for (const warning of record.warnings) assert.doesNotMatch(warning, LONE_SURROGATE);
+    if (!(await exists(BINARY))) { t.diagnostic('target/debug/diligent-rs is not built: Rust gate half skipped'); return; }
+    record.pipeline_state = 'collecting';
+    delete record.assessment_complete;
+    await writeFile(path, JSON.stringify(record));
+    const gate = spawnSync(BINARY, ['gate', 'demo', '--root', tmp], { encoding: 'utf8' });
+    assert.equal(JSON.parse(await readFile(path, 'utf8')).pipeline_state, 'assessed', `${gate.stdout}\n${gate.stderr}`);
+  });
+});
+
+test('clipText cuts by code point and repairs lone surrogates', () => {
+  assert.equal(clipText('ab\u{1F600}cd', 3), 'ab\u{1F600}');
+  assert.equal(clipText('a\ud83d', 5), 'a\ufffd');
+});
 
 test('replay mode audits recorded captures offline: discovery, collection and infra are skipped, the rest runs as in a live audit', async () => {
   await withTemp(async tmp => {

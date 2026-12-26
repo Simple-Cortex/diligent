@@ -16,7 +16,7 @@ use serde_json::json;
 
 use crate::dom::{self, Ctx};
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 use scraper::ElementRef;
 
 /// Check description.
@@ -26,6 +26,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.1.1"],
     summary: "Image has a text alternative or a presentational marking in the markup",
     absent_reason: "The document has no visible img or role=img element.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str =

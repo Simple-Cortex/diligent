@@ -1129,10 +1129,10 @@
       "supersedes": null,
       "superseded_by": null,
       "scope_note": "Web content and mobile apps of recipients of HHS financial assistance. WCAG 2.1 AA. Activation requires that the entity receives HHS financial assistance; headcount band selects the date.",
-      "source_verified_at": "2026-10-17",
+      "source_verified_at": "2026-12-25",
       "source_review_status": "research",
       "content_sha256": null,
-      "notes": "Final rule 89 FR 40066, published 2024-05-09. Dates moved by HHS interim final rule 91 FR 25496 (document 2026-09266, published 2026-05-11) from 2026-05-11 and 2027-05-10. The official_url is the interim final rule. One blog claims HHS was not extended; the Federal Register shows it was. Challenged in the UNVERIFIED National Federation of the Blind suit noted at A02. No web-specific Section 504 rule from the Department of Education or other agencies was found; that means not found, not nonexistent."
+      "notes": "Final rule 89 FR 40066, published 2024-05-09. Dates moved by HHS interim final rule 91 FR 25496 (document 2026-09266, published 2026-05-11) from 2026-05-11 and 2027-05-10. The official_url is the interim final rule. One blog claims HHS was not extended; the Federal Register shows it was. Challenged in the UNVERIFIED National Federation of the Blind suit noted at A02. No web-specific Section 504 rule from the Department of Education or other agencies was found; that means not found, not nonexistent. A later HHS final rule, 91 FR 69207 (document 2026-22380, published 2026-11-03, effective 2027-01-04), revises 45 CFR 84.4(g) to state that for part 84 the statutory term 'gender identity disorders not resulting from physical impairments' includes gender dysphoria not resulting from physical impairments. It amends no other section: Subpart I (84.82 to 84.89) and its compliance dates are unchanged."
     },
     {
       "authority_id": "A62",
@@ -1472,10 +1472,10 @@
       "supersedes": null,
       "superseded_by": null,
       "scope_note": "Recipients of federal financial assistance, including state and local governments. The statute and regulations still apply; the agency LEP guidance documents issued under EO 13166 were rescinded. Treat language access as a program-specific obligation to ask about, not as a guidance-based checklist.",
-      "source_verified_at": "2026-11-02",
+      "source_verified_at": "2026-12-25",
       "source_review_status": "research",
       "content_sha256": null,
-      "notes": "EO 14224 (A19) revoked EO 13166 and directed the Attorney General to rescind EO 13166 guidance. The official_url is one agency's rescission notice (FR 2025-06366, 2025-04-15); DHS issued a similar notice (regulations.gov DHS-2026-0364-0001) stating that recipients keep a continuing obligation to comply with Title VI and its regulations and that language assistance may be required in certain circumstances. version_url is the Attorney General memorandum of 2025-07-14 implementing EO 14224. Which agency issued 2025-06366, and the current text of 28 CFR 42.405(d)(1), are not source-verified. Do not cite the 2002 DOJ or 2003 HHS LEP guidance or its vital-documents definition as current."
+      "notes": "EO 14224 (A19) revoked EO 13166 and directed the Attorney General to rescind EO 13166 guidance. The official_url is the Department of Justice's notice rescinding its guidance (FR 2025-06366, 90 FR 15721, 2025-04-15); DHS issued a similar notice (regulations.gov DHS-2026-0364-0001) stating that recipients keep a continuing obligation to comply with Title VI and its regulations and that language assistance may be required in certain circumstances. version_url is the Attorney General memorandum of 2025-07-14 implementing EO 14224. 28 CFR 42.405(d)(1) is current text on eCFR as of 2026-12-22. The Department of Justice final rule removing disparate-impact liability from its Title VI regulations (FR 2025-22448, 90 FR 57141, effective 2025-12-10) revises the authority citation for 28 CFR part 42 subpart C and amends 42.104: it removes and reserves paragraph (b)(2), revises (b)(3) and (c), and removes (b)(6). It does not amend 42.405. Do not cite the 2002 DOJ or 2003 HHS LEP guidance or its vital-documents definition as current."
     }
   ]
 }

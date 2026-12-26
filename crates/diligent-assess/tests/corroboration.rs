@@ -229,6 +229,8 @@ fn fail_and_violation_agree() {
     assert_eq!(corr(r)["engine"], "axe-core");
     assert_eq!(corr(r)["version"], "4.14.0");
     assert_eq!(corr(r)["rule_ids"], json!(["color-contrast"]));
+    assert_eq!(r.extensions["diligent.assess"]["escalation"], true);
+    assert_eq!(report.summary.escalation_count, 1);
     assert_eq!(report.summary.corroboration.as_ref().unwrap().agree, 1);
 }
 
@@ -245,6 +247,9 @@ fn fail_with_an_explicit_axe_pass_is_downgraded_to_needs_review() {
     assert_eq!(r.status, State::NeedsReview);
     assert_eq!(corr(r)["outcome"], "disagree");
     assert_eq!(corr(r)["original_state"], "fail");
+    // An unsettled result is not an escalation.
+    assert!(r.extensions["diligent.assess"].get("escalation").is_none());
+    assert_eq!(report.summary.escalation_count, 0);
     assert!(r
         .limitations
         .iter()

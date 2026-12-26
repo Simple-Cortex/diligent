@@ -17,7 +17,7 @@ use serde_json::json;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -26,7 +26,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.10"],
     summary: "Content reflows at 320 CSS px wide without horizontal scrolling",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The capture has no baseline snapshot at 320 CSS px wide with document metrics.",
 };
 

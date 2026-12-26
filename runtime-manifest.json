@@ -1,6 +1,6 @@
 {
   "$schema": "diligent-runtime-manifest/v1",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Authority for installed skill files. Everything listed here is included in the runtime skill package. Everything not listed is excluded.",
   "include": [
     "SKILL.md",
@@ -14,6 +14,7 @@
     "scripts/lib/data.mjs",
     "scripts/lib/diff.mjs",
     "scripts/lib/engine.mjs",
+    "scripts/lib/engine-install.mjs",
     "scripts/lib/fingerprint.mjs",
     "scripts/lib/manifest.mjs",
     "scripts/lib/sarif.mjs",
@@ -22,6 +23,7 @@
     "scripts/lib/status.mjs",
     "scripts/lib/orchestrate/*.mjs",
     "scripts/init.mjs",
+    "scripts/engine.mjs",
     "scripts/status.mjs",
     "scripts/gate.mjs",
     "scripts/report.mjs",
@@ -40,6 +42,7 @@
     "scripts/check.mjs",
     "scripts/test.mjs",
     "schemas/*.json",
+    "keys/*.pem",
     "authorities/registry.json",
     "rules/packs/*.json",
     "profiles/*.json",

@@ -11,7 +11,7 @@
 use serde_json::json;
 
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -20,6 +20,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.2"],
     summary: "id attribute values are unique in the document",
     absent_reason: "No element in the document has a non-empty id.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "every id value appears on exactly one element";

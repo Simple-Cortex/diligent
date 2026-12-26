@@ -6,6 +6,7 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { includedFiles, loadManifest } from '../scripts/lib/manifest.mjs';
+import { packReport } from '../scripts/prepack.mjs';
 import { ROOT, tempDir } from './helpers.mjs';
 
 const exec = promisify(execFile);
@@ -15,7 +16,7 @@ test('the packed tarball equals the manifest, installs, and runs from inside', a
   const temp = await tempDir('diligent-pack-');
   try {
     const { stdout } = await exec('npm', ['pack', ROOT, '--json', '--ignore-scripts'], { cwd: temp, env: { ...process.env, npm_config_cache: join(temp, 'cache') } });
-    const pack = JSON.parse(stdout)[0];
+    const pack = packReport(stdout);
     const packed = pack.files.map(file => file.path).sort();
     const expected = await includedFiles(ROOT, await loadManifest(ROOT));
     assert.deepEqual(packed, expected, 'tarball contents must equal the runtime-manifest include set');

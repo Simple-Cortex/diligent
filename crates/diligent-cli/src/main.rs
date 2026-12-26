@@ -283,8 +283,11 @@ fn checks_catalog() -> serde_json::Value {
             "informs": c.informs,
             "act_ids": c.act,
             "summary": c.summary,
-            "never_fails": diligent_assess::checks::never_fails(c.id),
+            "basis": c.basis.as_str(),
+            // Deprecated in 0.3.x: derived from `basis`; removed in a later release.
+            "never_fails": !c.basis.can_fail(),
             "scope": diligent_assess::checks::scope(c.id),
+            "escalation": diligent_assess::checks::ESCALATION_CHECKS.contains(&c.id),
         })).collect::<Vec<_>>(),
         "signals": signals.iter().map(|s| json!({
             "key": s.key,
@@ -301,12 +304,16 @@ fn checks_catalog() -> serde_json::Value {
             "act": c.act,
             "informs": c.informs,
             "summary": c.summary,
+            "basis": c.basis.as_str(),
+            "escalation": diligent_source::checks::ESCALATION_CHECKS.contains(&c.id),
         })).collect::<Vec<_>>(),
         "infra_checks": infra.iter().map(|c| json!({
             "id": c.id,
             "rule": c.rule,
             "channel": c.channel,
             "summary": c.summary,
+            // No infra check is an escalation.
+            "escalation": false,
         })).collect::<Vec<_>>(),
     })
 }
@@ -803,6 +810,37 @@ mod tests {
         assert_eq!(signals.len(), 30, "signals count");
         assert_eq!(source.len(), 23, "source checks count");
         assert_eq!(infra.len(), 13, "infra checks count");
+
+        for c in checks.iter().chain(source.iter()) {
+            let basis = c["basis"].as_str().unwrap_or("missing");
+            assert!(
+                ["normative", "heuristic", "advisory"].contains(&basis),
+                "{}: unexpected basis {basis}",
+                c["id"]
+            );
+        }
+        for c in checks.iter().chain(source).chain(infra) {
+            assert!(c["escalation"].is_boolean(), "{}: escalation", c["id"]);
+        }
+        for (rows, listed) in [
+            (checks, diligent_assess::checks::ESCALATION_CHECKS),
+            (source, diligent_source::checks::ESCALATION_CHECKS),
+        ] {
+            for id in listed {
+                let row = rows.iter().find(|c| c["id"] == *id);
+                let row = row.unwrap_or_else(|| panic!("{id} is not in the catalog"));
+                assert_eq!(row["basis"], "normative", "{id}");
+                assert_eq!(row["escalation"], true, "{id}");
+            }
+        }
+        for c in checks {
+            assert_eq!(
+                c["never_fails"].as_bool().unwrap(),
+                c["basis"] != "normative",
+                "{}: deprecated never_fails must follow basis",
+                c["id"]
+            );
+        }
 
         let check_ids: Vec<&str> = checks.iter().map(|c| c["id"].as_str().unwrap()).collect();
         let mut sorted = check_ids.clone();

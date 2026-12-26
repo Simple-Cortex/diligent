@@ -17,7 +17,7 @@ use serde_json::json;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -26,7 +26,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.4.1"],
     summary: "The page has a skip link, a main landmark or headings to bypass repeated blocks",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The page has too little repeated content to judge.",
 };
 

@@ -17,7 +17,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -26,6 +26,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.2"],
     summary: "Button has a non-empty accessible name",
     absent_reason: "No visible button, button-type input or role=button element.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str =

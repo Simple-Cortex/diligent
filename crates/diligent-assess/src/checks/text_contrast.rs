@@ -26,7 +26,7 @@ use super::{clip, finding, hex, round2, Ctx};
 use crate::capture_view::{parse_px, CaptureView};
 use crate::color::{composite_over, parse_css_color, Color};
 use crate::contrast::{classify_text, contrast_ratio, required_ratio, ContrastLevel, TextSize};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -35,7 +35,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.3"],
     summary: "Visible text has at least the AA contrast ratio against its background",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No visible text in the baseline DOM snapshot.",
 };
 

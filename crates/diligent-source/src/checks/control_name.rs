@@ -18,7 +18,7 @@ use serde_json::json;
 
 use crate::dom::{self, Ctx};
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -27,6 +27,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-4.1.2", "A11Y-3.3.2"],
     summary: "Native form control has a programmatic name",
     absent_reason: "No visible native input, select or textarea needing a name.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str =

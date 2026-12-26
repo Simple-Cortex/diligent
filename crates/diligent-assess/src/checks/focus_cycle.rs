@@ -13,7 +13,7 @@
 use serde_json::json;
 
 use super::{finding, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 use diligent_capture::FocusWalkEnd;
 
 /// Check description.
@@ -23,7 +23,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.1.2"],
     summary: "Focus can move away from every element with the keyboard",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason:
         "The focus walk found no focusable element, or the capture has no focus_order file.",
 };

@@ -25,7 +25,7 @@ use crate::aria12::{
     validate_value, RoleDef,
 };
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -35,7 +35,7 @@ pub const INFO: CheckInfo = CheckInfo {
     summary:
         "ARIA roles, states and properties exist, are allowed on the element, and have valid values",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "No element has a role or an aria-* attribute.",
 };
 

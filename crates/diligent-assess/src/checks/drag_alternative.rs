@@ -17,7 +17,7 @@ use std::collections::HashMap;
 
 use super::{finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -26,7 +26,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-2.5.7"],
     summary: "Draggable elements have single-pointer alternatives",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "No draggable elements found.",
 };
 

@@ -18,6 +18,7 @@
 //! * [`capture_view`]: the DOM, accessibility tree and focus walk joined into one read-only view.
 //! * [`aria12`] and [`lang_tags`]: embedded WAI-ARIA 1.2 and language subtag tables.
 //! * [`corroborate`]: optional axe-core corroboration; a disagreement moves a result to `needs_review`, never to `pass` or `fail`.
+//! * [`self_check`]: warnings when the findings contradict each other. It never changes them.
 //! * [`emit`], [`assess`] and [`cli`]: findings to `RESULTS.jsonl` and `EVIDENCE.jsonl` rows, and `diligent-rs assess`.
 
 pub mod aria12;
@@ -35,6 +36,7 @@ pub mod label;
 pub mod lang_names;
 pub mod lang_tags;
 pub mod model;
+pub mod self_check;
 pub mod signals;
 
 use std::collections::BTreeMap;
@@ -110,6 +112,8 @@ pub struct Summary {
     pub needs_review: usize,
     /// Rows with state `not_tested`.
     pub not_tested: usize,
+    /// Rows that are escalations: a `fail` from one of [`checks::ESCALATION_CHECKS`].
+    pub escalation_count: usize,
     /// Worst state per check id.
     pub by_check: BTreeMap<String, String>,
     /// Corroborator counts, or null when the capture has no `axe_result`.
@@ -118,6 +122,11 @@ pub struct Summary {
     pub corroboration_disabled: bool,
     /// Signal counts, or null when `--no-signals` was given.
     pub signals: Option<signals::SignalSummary>,
+    /// Contradictions found in Diligent's own findings, at most
+    /// [`self_check::MAX_LISTED`]; empty when clean. They change no result and no exit code.
+    pub self_check_warnings: Vec<self_check::Warning>,
+    /// Number of self-check warnings, including those not listed.
+    pub self_check_warning_count: usize,
 }
 
 /// Everything [`assess`] produces.
@@ -183,6 +192,9 @@ pub fn assess_set(set: &CaptureSet, opts: &AssessOptions) -> Result<AssessReport
     } else {
         (checked, None)
     };
+    let mut self_check_warnings = self_check::verify(&findings);
+    let self_check_warning_count = self_check_warnings.len();
+    self_check_warnings.truncate(self_check::MAX_LISTED);
     let (results, mut evidence) = emit::rows(set, &findings, &run_id, &executed_at);
     let (signal_rows, signal_summary) = if opts.no_signals {
         (Vec::new(), None)
@@ -216,6 +228,10 @@ pub fn assess_set(set: &CaptureSet, opts: &AssessOptions) -> Result<AssessReport
         fail,
         needs_review,
         not_tested,
+        escalation_count: findings
+            .iter()
+            .filter(|f| checks::is_escalation(f.check_id, f.state))
+            .count(),
         by_check: by_check
             .into_iter()
             .map(|(k, s)| (k, s.as_str().to_string()))
@@ -223,6 +239,8 @@ pub fn assess_set(set: &CaptureSet, opts: &AssessOptions) -> Result<AssessReport
         corroboration,
         corroboration_disabled: !opts.corroborate,
         signals: signal_summary,
+        self_check_warnings,
+        self_check_warning_count,
     };
     Ok(AssessReport {
         results,

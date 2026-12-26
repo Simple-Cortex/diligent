@@ -28,7 +28,7 @@ use serde_json::{json, Value};
 use super::fed_common::{block_with_phrase, outermost_by_class, raw_text, with_ax};
 use super::{clip, finding, Ctx};
 use crate::capture_view::CaptureView;
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -37,7 +37,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-32"],
     summary: "The rendered page shows the official-website banner as its first block",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

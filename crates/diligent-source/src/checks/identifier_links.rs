@@ -15,7 +15,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -26,6 +26,7 @@ pub static INFO: CheckInfo = CheckInfo {
     ],
     summary: "Records which required identifier links appear in a .usa-identifier",
     absent_reason: "The document has no .usa-identifier element.",
+    basis: CheckBasis::Heuristic,
 };
 
 const EXPECTED: &str = "the identifier lists the required links";

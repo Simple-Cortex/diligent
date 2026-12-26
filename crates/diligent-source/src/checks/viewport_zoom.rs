@@ -17,7 +17,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -26,6 +26,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-1.4.4"],
     summary: "Viewport meta does not disable zoom or cap scale below 2",
     absent_reason: "No meta viewport sets user-scalable or maximum-scale.",
+    basis: CheckBasis::Normative,
 };
 
 const EXPECTED: &str = "viewport does not set user-scalable=no or maximum-scale below 2";

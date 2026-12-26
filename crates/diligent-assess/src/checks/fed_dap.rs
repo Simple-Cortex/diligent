@@ -24,7 +24,7 @@ use url::Url;
 
 use super::fed_common::{network_key, with_ax};
 use super::{finding, not_tested, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -33,7 +33,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-27"],
     summary: "The page loads the Digital Analytics Program script from dap.digitalgov.gov",
     channel: "browser",
-    never_fails: false,
+    basis: CheckBasis::Normative,
     absent_reason: "The capture has no network log.",
 };
 

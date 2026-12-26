@@ -15,7 +15,7 @@ use serde_json::json;
 
 use super::fed_common::{controls, with_ax};
 use super::{clip, finding, Ctx};
-use crate::model::{CheckInfo, Finding, State};
+use crate::model::{CheckBasis, CheckInfo, Finding, State};
 
 /// Check description.
 pub const INFO: CheckInfo = CheckInfo {
@@ -24,7 +24,7 @@ pub const INFO: CheckInfo = CheckInfo {
     informs: &["FED-12"],
     summary: "The rendered page has a visible contact or help control",
     channel: "browser",
-    never_fails: true,
+    basis: CheckBasis::Heuristic,
     absent_reason: "The capture has no baseline snapshot.",
 };
 

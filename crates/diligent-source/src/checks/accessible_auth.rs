@@ -23,7 +23,7 @@ use serde_json::json;
 
 use crate::dom;
 use crate::emit::{Emitter, Outcome};
-use crate::model::{CheckInfo, State};
+use crate::model::{CheckBasis, CheckInfo, State};
 
 /// Check description.
 pub static INFO: CheckInfo = CheckInfo {
@@ -32,6 +32,7 @@ pub static INFO: CheckInfo = CheckInfo {
     informs: &["A11Y-3.3.8"],
     summary: "Login forms allow password managers or offer passwordless alternatives",
     absent_reason: "No login form (input type=password) found.",
+    basis: CheckBasis::Heuristic,
 };
 
 const EXPECTED: &str = "login password field allows password-manager fill or paste, or the form offers a passwordless alternative";
