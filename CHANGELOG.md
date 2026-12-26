@@ -10,7 +10,7 @@ belongs here and what stays in the development log.
 
 ## [Unreleased]
 
-## [0.3.1] - 2026-12-25
+## [0.3.1] - 2026-12-26
 
 The report now leads with failures that can lock people out and orders repairs by the cheapest way to fix them, every check says whether it is normative, heuristic or advisory, and `assess` warns when its own findings contradict each other. The engine no longer has to be installed by hand: the first command that needs it downloads it, and releases from this one on are signed so the download is verified before it is used. With `DILIGENT_ENGINE=node`, `diligent audit` now exits 3 instead of running the binary. No check is added and no rule changes. The companion binary has 33 browser checks and 23 source checks. Rules stay at `research` or `draft`, so an automated result is still evidence for a person to weigh, not a legal conclusion.
 
